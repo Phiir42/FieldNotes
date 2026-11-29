@@ -31,6 +31,9 @@ The cave's chambers do not lie over one another, but one of them is a climb:
 the Crag of the Everliving (chamber 3) has its floor at about -106 and, over
 it, ledges at -82 to -48 and the plateau at -30 where Serpentis and Verdan
 stand. So:
+The great round cavern (chambers 10 and 11) is the cave outside the
+instance, before its portal: the model has it, the sheets do not, as the
+game's own sheets stop at the portal.
   lower   the way in, the Screaming Gully, the Pit of Fangs, Dreamer's Rock
           and the Crag's floor (below SPLIT);
   upper   the Winding Chasm, which is at the ledges' height, and the whole
@@ -60,6 +63,7 @@ CRAG = 3
 SPLIT, ROOF = -92.0, -22.0
 CAP = -35.0                                              # no chamber's ground is above this, save the Crag's
 UPPER = {9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}   # the Winding Chasm (WMOAreaTable)
+BEFORE = {10, 11}                                        # the cave outside, before the portal: on no sheet
 FLAT = 0.6                                               # how far a triangle must face up to be ground
 STEEP = 0.15                                             # and to be rock standing on it (less is sheer wall)
 LAYERS = 4                                               # grounds kept one over another at a spot
@@ -316,7 +320,7 @@ class Ground:
         print("ground: %d big pieces (%s px), %d small ones (rocks' tops)"
               % (len(pieces), ", ".join(str(self.size[p]) for p in pieces), (self.size < BIG).sum()))
         print("one piece of ground over another: %d px" % (self.big.sum(axis=0) > 1).sum())
-        lower = self.sheet(set(range(len(model.bounds))) - UPPER, SPLIT)[0]
+        lower = self.sheet(set(range(len(model.bounds))) - UPPER - BEFORE, SPLIT)[0]
         upper = self.sheet(UPPER | {CRAG})[0]
         path = os.path.join(w.ROOT, "refs", "classicdb", "creatures.json")
         if not os.path.exists(path):
@@ -349,7 +353,7 @@ def main():
     ground.report()
     if "--check" in sys.argv:
         return
-    for name, img in (("lower", ground.paint(set(range(len(model.bounds))) - UPPER, SPLIT)),
+    for name, img in (("lower", ground.paint(set(range(len(model.bounds))) - UPPER - BEFORE, SPLIT)),
                       ("upper", ground.paint(UPPER | {CRAG}))):
         path = os.path.join(w.OUT, "%s-%s.png" % (NAME, name))
         model.finish(img).save(path)

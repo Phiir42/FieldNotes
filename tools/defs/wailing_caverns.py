@@ -17,7 +17,9 @@
 # the chambers so named. The Winding Chasm, one name for the whole maze, is in three parts: the
 # ring you come into from the Gully, the north-east with Lord Pythas, and the south-east round to
 # the Crag with Skum; the classic round goes through them in that order. The passage you arrive
-# in and the great round cavern behind it have no name and hold nothing: they show on arrival.
+# in has no name and holds nothing: it shows on arrival. The great round cavern behind it is the
+# cave outside, before the portal, and is on no sheet (the game's sheets stop at the portal too).
+# Kresh swims the length of the Gully's river: his skull is in the middle of it, where it is widest.
 #
 # "frame" is where each sheet lies in the world (the minimap's own scale, 2 px a yard, and the
 # sheet's crop in tools/codex_sheet.py): of the classic database's 358 spawn points, 353 are
@@ -29,7 +31,7 @@ MAP = {
     "instance": 43,
     "slug": "wailing-caverns",
     "bosses": {
-        "Lady Anacondra": (1, 461, 284), "Kresh": (1, 419, 297), "Lord Cobrahn": (1, 322, 385),
+        "Lady Anacondra": (1, 461, 284), "Kresh": (1, 508, 237), "Lord Cobrahn": (1, 322, 385),
         "Mutanus the Devourer": (1, 499, 122),
         "Lord Pythas": (2, 607, 194), "Skum": (2, 678, 519), "Lord Serpentis": (2, 388, 352),
         "Verdan the Everliving": (2, 330, 315),
@@ -41,10 +43,9 @@ MAP = {
             "portal": (607, 397),  # where you arrive: world (-163.5, 132.9)
             "frame": (-430.2, -256.1, 228.5, 731.9),
             "decor": [],
-            "start": [(536, 481), (520, 298), (435, 589), (638, 584), (624, 381), (413, 463), (537, 611), (650, 481), (484, 401), (472, 519), (558, 356), (591, 442), (405, 529), (593, 510), (477, 339), (529, 540)],
+            "start": [(520, 298), (624, 381), (484, 401), (558, 356), (477, 339)],
             "areas": {
-                "Screaming Gully": [(540, 250), (406, 265), (664, 252), (461, 167), (601, 315), (478, 303), (542, 170), (599, 210), (470, 235), (662, 313), (420, 212), (712, 277), (611, 262), (511, 208), (531, 297)],
-                "Kresh": [(398, 302), (434, 298), (368, 300)],
+                "Screaming Gully": [(398, 302), (434, 298), (368, 300), (540, 250), (406, 265), (664, 252), (461, 167), (601, 315), (478, 303), (542, 170), (599, 210), (470, 235), (662, 313), (420, 212), (712, 277), (611, 262), (511, 208), (531, 297)],
                 "Pit of Fangs": [(292, 245), (284, 357), (202, 191), (323, 152), (367, 305), (362, 234), (242, 300), (267, 185), (233, 242), (309, 302), (317, 201), (338, 270), (334, 336), (352, 184), (275, 280), (274, 321)],
                 "Lord Cobrahn": [(319, 365), (286, 338), (320, 402)],
                 "Dreamer's Rock": [(504, 105), (588, 109), (435, 139), (472, 43), (541, 164), (549, 59), (488, 157), (449, 90), (545, 121), (508, 63), (470, 122), (535, 89), (514, 137), (478, 76), (572, 81)],

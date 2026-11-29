@@ -19,7 +19,10 @@
   pillars that reach the ceiling are holes in the map like the cave's
   own wall, and loose rocks are drawn only where they are big enough to
   walk round. Each boss has the game's painted skull where it stands and
-  the way in has its swirl, as on the game's own sheets. Its halls are the
+  the way in has its swirl, as on the game's own sheets; the cave
+  outside, before the portal, is not drawn, and the passage fades out at
+  the swirl. Kresh's skull is in the middle of the river he swims, and
+  meeting him uncovers the Screaming Gully. Its halls are the
   game's (Screaming Gully, Pit of Fangs, Dreamer's Rock, Crag of the
   Everliving), with the Winding Chasm in three parts: where you come in,
   Lord Pythas' end and Skum's. Bosses and creatures are placed by where

@@ -3392,43 +3392,40 @@ ns.Maps[43] = {}
 do
 	local floor = { cols = 2, tile = 512, tiles = { DIR .. "wailing-caverns-1-t1", DIR .. "wailing-caverns-1-t2", DIR .. "wailing-caverns-1-t3", DIR .. "wailing-caverns-1-t4" }, areas = {}, count = 0 }
 	floor.name = "Lower caverns"
-	floor.start = { mask = DIR .. "wailing-caverns-1-start", x = 368, y = 246, w = 325, h = 403 }
-	floor.areas[key("Screaming Gully")] = { mask = DIR .. "wailing-caverns-1-01", x = 357, y = 128, w = 383, h = 244 }
+	floor.start = { mask = DIR .. "wailing-caverns-1-start", x = 416, y = 246, w = 262, h = 194 }
+	floor.areas[key("Screaming Gully")] = { mask = DIR .. "wailing-caverns-1-01", x = 325, y = 128, w = 415, h = 244 }
 	floor.areas[key("Screaming Gully")].n = 1
 	floor.areas["#1"] = floor.areas[key("Screaming Gully")]
 	floor.count = floor.count + 1
 	floor.areas[key("Lady Anacondra")] = floor.areas[key("Screaming Gully")]
-	floor.areas[key("Kresh")] = { mask = DIR .. "wailing-caverns-1-02", x = 325, y = 246, w = 151, h = 109 }
-	floor.areas[key("Kresh")].n = 2
-	floor.areas["#2"] = floor.areas[key("Kresh")]
-	floor.count = floor.count + 1
-	floor.areas[key("Pit of Fangs")] = { mask = DIR .. "wailing-caverns-1-03", x = 163, y = 117, w = 248, h = 297 }
-	floor.areas[key("Pit of Fangs")].n = 3
-	floor.areas["#3"] = floor.areas[key("Pit of Fangs")]
+	floor.areas[key("Pit of Fangs")] = { mask = DIR .. "wailing-caverns-1-02", x = 163, y = 117, w = 248, h = 297 }
+	floor.areas[key("Pit of Fangs")].n = 2
+	floor.areas["#2"] = floor.areas[key("Pit of Fangs")]
 	floor.count = floor.count + 1
 	floor.areas[key("Deviate Python")] = floor.areas[key("Pit of Fangs")]
 	floor.areas[key("Deviate Adder")] = floor.areas[key("Pit of Fangs")]
 	floor.areas[key("Deviate Viper")] = floor.areas[key("Pit of Fangs")]
-	floor.areas[key("Lord Cobrahn")] = { mask = DIR .. "wailing-caverns-1-04", x = 244, y = 303, w = 133, h = 134 }
-	floor.areas[key("Lord Cobrahn")].n = 4
-	floor.areas["#4"] = floor.areas[key("Lord Cobrahn")]
+	floor.areas[key("Lord Cobrahn")] = { mask = DIR .. "wailing-caverns-1-03", x = 244, y = 303, w = 133, h = 134 }
+	floor.areas[key("Lord Cobrahn")].n = 3
+	floor.areas["#3"] = floor.areas[key("Lord Cobrahn")]
 	floor.count = floor.count + 1
-	floor.areas[key("Dreamer's Rock")] = { mask = DIR .. "wailing-caverns-1-05", x = 368, y = 8, w = 254, h = 198 }
-	floor.areas[key("Dreamer's Rock")].n = 5
-	floor.areas["#5"] = floor.areas[key("Dreamer's Rock")]
+	floor.areas[key("Dreamer's Rock")] = { mask = DIR .. "wailing-caverns-1-04", x = 369, y = 8, w = 253, h = 198 }
+	floor.areas[key("Dreamer's Rock")].n = 4
+	floor.areas["#4"] = floor.areas[key("Dreamer's Rock")]
 	floor.count = floor.count + 1
 	floor.areas[key("Deviate Moccasin")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Deviate Nightmare")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Mutanus the Devourer")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Naralex")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Nightmare Ectoplasm")] = floor.areas[key("Dreamer's Rock")]
-	floor.areas[key("Crag of the Everliving")] = { mask = DIR .. "wailing-caverns-1-06", x = 596, y = 217, w = 241, h = 419 }
-	floor.areas[key("Crag of the Everliving")].n = 6
-	floor.areas["#6"] = floor.areas[key("Crag of the Everliving")]
+	floor.areas[key("Crag of the Everliving")] = { mask = DIR .. "wailing-caverns-1-05", x = 577, y = 217, w = 260, h = 419 }
+	floor.areas[key("Crag of the Everliving")].n = 5
+	floor.areas["#5"] = floor.areas[key("Crag of the Everliving")]
 	floor.count = floor.count + 1
 	floor.areas[key("Deviate Ravager")] = floor.areas["#1"]
 	floor.areas[key("Deviate Guardian")] = floor.areas["#1"]
-	floor.bosses = { { name = "Lady Anacondra", x = 461, y = 284 }, { name = "Lord Cobrahn", x = 322, y = 385 }, { name = "Kresh", x = 419, y = 297 }, { name = "Mutanus the Devourer", x = 499, y = 122 } }
+	floor.areas[key("Kresh")] = floor.areas["#1"]
+	floor.bosses = { { name = "Lady Anacondra", x = 461, y = 284 }, { name = "Lord Cobrahn", x = 322, y = 385 }, { name = "Kresh", x = 508, y = 237 }, { name = "Mutanus the Devourer", x = 499, y = 122 } }
 	floor.places = { [key("Deviate Guardian")] = { { 535, 173 } }, [key("Deviate Ravager")] = { { 535, 173 } }, [key("Deviate Viper")] = { { 283, 335 } }, [key("Evolving Ectoplasm")] = { { 556, 314 } }, [key("Lord Cobrahn")] = { { 322, 385 } } }
 	ns.Maps[43][1] = floor
 end

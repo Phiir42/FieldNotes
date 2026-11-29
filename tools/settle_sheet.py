@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import make_maps as m
+from wailing_caverns_levels import label
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "tools", "art")
@@ -32,6 +33,8 @@ FILL = {"excavation-site-wetlands"}
 # is the colour of the paper. The layout reference the painting was made from
 # (refs/minimap/<slug>-layout.png, flat grey around the dungeon) gives the outline,
 # widened by the painted walls and by what the painter moved.
+PILLAR = 900            # px: a hole in the layout's ground smaller than this is a pillar
+WALL = (74, 52, 30)     # the colour of its rim
 OUTLINE = {"wailing-caverns-lower": 13, "wailing-caverns-upper": 13}  # px to widen it
 
 # The game's sheets mark each boss with a small painted skull and the way in with a swirl.
@@ -41,18 +44,36 @@ OUTLINE = {"wailing-caverns-lower": 13, "wailing-caverns-upper": 13}  # px to wi
 MARKS = {"skull": (344, 91, 11), "portal": (463, 395, 13)}
 
 
-def marks(slug, out):
-    """The sheet with its bosses' skulls and its portal's swirl painted on."""
-    spots = []
+FADE = (8, 30)   # px from the portal: nearer than the first the painting is gone, by the second it is whole
+
+
+def spots(slug):
+    """[(kind, x, y)]: the marks a painted sheet gets."""
+    out = []
     for dungeon in m.definitions():
         for f, floor in enumerate(dungeon["floors"], 1):
             if floor.get("art") == slug:
-                spots += [("skull", x, y) for g, x, y in dungeon.get("bosses", {}).values() if g == f]
-                spots += [("portal", *floor["portal"])] if "portal" in floor else []
-    if not spots:
+                out += [("skull", x, y) for g, x, y in dungeon.get("bosses", {}).values() if g == f]
+                out += [("portal", *floor["portal"])] if "portal" in floor else []
+    return out
+
+
+def fade(slug, mask):
+    """The dungeon's mask thinned out towards the portal: the game's sheets do not draw the
+    way up to an instance, the drawing fades into the paper where its swirl is."""
+    for kind, x, y in spots(slug):
+        if kind == "portal":
+            ys, xs = np.mgrid[0:mask.shape[0], 0:mask.shape[1]]
+            mask = mask * np.clip((np.hypot(xs - x, ys - y) - FADE[0]) / (FADE[1] - FADE[0]), 0, 1)[..., None]
+    return mask
+
+
+def marks(slug, out):
+    """The sheet with its bosses' skulls and its portal's swirl painted on."""
+    if not spots(slug):
         return out
     src = np.asarray(Image.open(os.path.join(ROOT, "refs", "wailing-caverns-1.png")).convert("RGB")).astype(np.float32)
-    for kind, x, y in spots:
+    for kind, x, y in spots(slug):
         cx, cy, r = MARKS[kind]
         n = r + 6
         ys, xs = np.mgrid[-n:n + 1, -n:n + 1]
@@ -124,13 +145,29 @@ def settle(slug, blank):
         known = on.filter(ImageFilter.GaussianBlur(2))
         mask = (np.asarray(on.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255)[..., None]
         d = np.where(np.asarray(on) > 127, FAR + 1, 0).astype(np.float32)
+        # Pillars (the small holes in the layout's ground) are cut by hand, since the painter
+        # draws them now as boulders, now as pools, now not at all: paper inside, as outside
+        # the cave, and a dark rim like the cave's wall.
+        ground = np.abs(lay - 110).max(axis=2) > 12
+        holes = fill_holes(ground) & ~ground
+        parts, n = label(holes)
+        holes &= np.bincount(parts[parts >= 0], minlength=max(n, 1))[np.maximum(parts, 0)] < PILLAR
+        whole = Image.fromarray((holes * 255).astype(np.uint8))
+        core = np.asarray(whole.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
+        rim = np.asarray(whole.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
+        rim = np.clip(rim - core, 0, 1)[..., None]
+        mask = mask * (1 - core[..., None])
     if slug in FILL:
         held = fill_holes(mask[..., 0] > 0.5).astype(np.float32)
         mask = np.maximum(mask, gauss(held, FEATHER)[..., None])
     dungeon = (mask[..., 0] > 0.5) * 255
     # carry the painting from its paper's tone to the blank sheet's
     shifted = np.clip(P + (gauss(B, 60) - local), 0, 255)
-    out = marks(slug, B * (1 - mask) + shifted * mask)
+    mask = fade(slug, mask)
+    out = B * (1 - mask) + shifted * mask
+    if slug in OUTLINE:
+        out = out * (1 - 0.75 * rim) + np.array(WALL, np.float32) * 0.75 * rim
+    out = marks(slug, out)
     Image.fromarray(out.astype(np.uint8)).save(path)
     # where the dungeon is, for make_maps: the solid parts, closed up so that
     # pale floors between walls belong to it, without the faint drift around

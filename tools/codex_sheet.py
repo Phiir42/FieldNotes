@@ -41,9 +41,10 @@ ABOUT = {
     "kroldok-stronghold": ("an ogre stronghold of stone towers and walls winding up a hillside", "zul-farrak-1"),
     "the-shapers-terrace": ("a titan garden: plains, tar pits, crystal springs and rocky highlands", "zul-farrak-1"),
     "wailing-caverns-lower": ("the lower level of a winding natural cave system with no buildings: a spiral pit in the west, "
-                              "a long river gully through the middle, a pool with an island in the north, a great round "
-                              "cavern studded with rock pillars around a pond in the south, and a long cavern floor with a "
-                              "stream in the south-east", CAVES),
+                              "a long river gully through the middle, a pool with an island in the north, a long cavern "
+                              "floor with a stream in the south-east, and a short passage running south from the gully. "
+                              "That passage is the way in: its southern tip is open, and there the floor fades softly "
+                              "into bare parchment with no wall drawn across it", CAVES),
     "wailing-caverns-upper": ("the upper level of a winding natural cave system with no buildings: a maze of twisting "
                               "tunnels with a few small pools, and in the west a tall cavern with a stream along its floor, "
                               "narrow ledges climbing its western wall and a high flat plateau at its northern end", CAVES),
