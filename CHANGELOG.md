@@ -13,8 +13,10 @@
   in it). Two sheets: the lower caverns, and the upper with the Winding
   Chasm and the Crag of the Everliving seen from above, since the Crag's
   ledges and Serpentis' plateau lie over its floor (one ledge under the
-  plateau is on neither). Rocks and pillars
-  you cannot walk through are drawn as rocks. Its halls are the
+  plateau is on neither). The ground is followed as you can walk it:
+  where one tunnel crosses over another (twice in the Winding Chasm) the
+  bridge is drawn over the passage beneath, drops are drawn as cliffs,
+  and rocks and pillars you cannot walk through as rocks. Its halls are the
   game's (Screaming Gully, Pit of Fangs, Dreamer's Rock, Crag of the
   Everliving), with the Winding Chasm in three parts: where you come in,
   Lord Pythas' end and Skum's. Bosses and creatures are placed by where

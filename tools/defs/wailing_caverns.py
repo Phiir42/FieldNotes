@@ -9,7 +9,8 @@
 # one over another. The lower sheet has the way in, the Screaming Gully, the Pit of Fangs,
 # Dreamer's Rock and the Crag's floor; the upper has the Winding Chasm (which is at the ledges'
 # height) and the Crag as seen from above. The Chasm's way out comes down onto the Crag's floor,
-# so the floor is on both.
+# so the floor is on both. Serpentis' plateau and the ledges under it are not joined to the rest
+# by any walkable slope: they are reached by a jump (which one is not checked in game).
 #
 # The areas are the client's own: WMOAreaTable names each chamber of the model (Screaming Gully,
 # Pit of Fangs, Dreamer's Rock, Crag of the Everliving, Winding Chasm), and the seeds below lie on

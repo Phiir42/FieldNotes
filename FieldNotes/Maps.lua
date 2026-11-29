@@ -3413,7 +3413,7 @@ do
 	floor.areas[key("Lord Cobrahn")].n = 4
 	floor.areas["#4"] = floor.areas[key("Lord Cobrahn")]
 	floor.count = floor.count + 1
-	floor.areas[key("Dreamer's Rock")] = { mask = DIR .. "wailing-caverns-1-05", x = 369, y = 8, w = 253, h = 198 }
+	floor.areas[key("Dreamer's Rock")] = { mask = DIR .. "wailing-caverns-1-05", x = 368, y = 8, w = 254, h = 198 }
 	floor.areas[key("Dreamer's Rock")].n = 5
 	floor.areas["#5"] = floor.areas[key("Dreamer's Rock")]
 	floor.count = floor.count + 1
@@ -3422,7 +3422,7 @@ do
 	floor.areas[key("Mutanus the Devourer")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Naralex")] = floor.areas[key("Dreamer's Rock")]
 	floor.areas[key("Nightmare Ectoplasm")] = floor.areas[key("Dreamer's Rock")]
-	floor.areas[key("Crag of the Everliving")] = { mask = DIR .. "wailing-caverns-1-06", x = 596, y = 217, w = 239, h = 419 }
+	floor.areas[key("Crag of the Everliving")] = { mask = DIR .. "wailing-caverns-1-06", x = 596, y = 217, w = 241, h = 419 }
 	floor.areas[key("Crag of the Everliving")].n = 6
 	floor.areas["#6"] = floor.areas[key("Crag of the Everliving")]
 	floor.count = floor.count + 1
