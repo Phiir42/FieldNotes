@@ -34,6 +34,38 @@ FILL = {"excavation-site-wetlands"}
 # widened by the painted walls and by what the painter moved.
 OUTLINE = {"wailing-caverns-lower": 13, "wailing-caverns-upper": 13}  # px to widen it
 
+# The game's sheets mark each boss with a small painted skull and the way in with a swirl.
+# A painted sheet gets the same marks, lifted from the game's own sheet of Wailing Caverns
+# (where on it, and how big) and set where the definition pins the bosses ("bosses") and
+# the way in (a floor's "portal").
+MARKS = {"skull": (344, 91, 11), "portal": (463, 395, 13)}
+
+
+def marks(slug, out):
+    """The sheet with its bosses' skulls and its portal's swirl painted on."""
+    spots = []
+    for dungeon in m.definitions():
+        for f, floor in enumerate(dungeon["floors"], 1):
+            if floor.get("art") == slug:
+                spots += [("skull", x, y) for g, x, y in dungeon.get("bosses", {}).values() if g == f]
+                spots += [("portal", *floor["portal"])] if "portal" in floor else []
+    if not spots:
+        return out
+    src = np.asarray(Image.open(os.path.join(ROOT, "refs", "wailing-caverns-1.png")).convert("RGB")).astype(np.float32)
+    for kind, x, y in spots:
+        cx, cy, r = MARKS[kind]
+        n = r + 6
+        ys, xs = np.mgrid[-n:n + 1, -n:n + 1]
+        far = np.hypot(xs, ys)
+        patch = src[cy - n:cy + n + 1, cx - n:cx + n + 1]
+        # the mark as light and shade on its own ground, laid on the ground here
+        ground = np.median(patch[(far > r + 3) & (far <= n)], axis=0)
+        ratio = np.clip(patch / ground, 0.35, 1.6)
+        a = np.clip((r + 3 - far) / 3, 0, 1)[..., None]
+        here = out[y - n:y + n + 1, x - n:x + n + 1]
+        here[:] = np.clip(here * (1 - a) + here * ratio * a, 0, 255)
+    return out
+
 
 def fill_holes(on):
     """on: bool array -> on, plus every region it encloses (not reached from the page edge)."""
@@ -98,7 +130,7 @@ def settle(slug, blank):
     dungeon = (mask[..., 0] > 0.5) * 255
     # carry the painting from its paper's tone to the blank sheet's
     shifted = np.clip(P + (gauss(B, 60) - local), 0, 255)
-    out = B * (1 - mask) + shifted * mask
+    out = marks(slug, B * (1 - mask) + shifted * mask)
     Image.fromarray(out.astype(np.uint8)).save(path)
     # where the dungeon is, for make_maps: the solid parts, closed up so that
     # pale floors between walls belong to it, without the faint drift around

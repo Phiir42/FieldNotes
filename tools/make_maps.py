@@ -24,6 +24,8 @@ image in refs/ (tools/grid.py draws one with a coordinate grid). A floor has:
            left), so that spawn points can be placed on it as on the game's
   name     what the journal calls the sheet where a dungeon has several
            ("Lower caverns"); without it they are the first sheet, the second...
+  portal   on a drawn sheet, where the way in is: tools/settle_sheet.py paints
+           the game's swirl there (and a skull on each boss pinned in "bosses")
   decor    boxes (left, top, right, bottom) of page decoration that is always
            shown: the title banner and the illustration
   start    seed points of the part visible on arrival (the entrance)

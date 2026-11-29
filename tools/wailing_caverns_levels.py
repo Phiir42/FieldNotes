@@ -20,8 +20,11 @@ How the ground is found (class Ground):
   - of the big pieces at one spot a sheet shows the highest: a bridge is
     drawn over what it crosses, as on any map;
   - where the ground shown falls away to other ground shown (a ledge's edge,
-    the side of a bridge) a cliff is drawn; rock too steep to stand on, and
-    the boulders' tops, are drawn as rock;
+    the side of a bridge) a cliff is drawn;
+  - what stands in the cave is told apart by its height: a pillar reaches
+    the ceiling and is left open like the cave's wall, a hole in the map;
+    a rock is drawn as rock if it is big enough to make you walk round it,
+    and left out if not;
   - water is the chamber's own (MLIQ) wherever its surface is over the ground.
 
 The cave's chambers do not lie over one another, but one of them is a climb:
@@ -64,9 +67,35 @@ APART = 2.5                                              # yards between two of 
 STEP = 0.9                                               # yards a walker climbs per pixel (half a yard) at most
 BIG = 8000                                               # px: a piece this large is cave; a smaller one is a rock's
                                                          # top or a shelf on a wall nobody walks
+SHELF = 1500                                             # px: a small piece this large is a shelf on a wall
+PILLAR = 10.0                                            # yards tall: a pillar, whatever the ceiling
+MIN_ROCK = 36                                            # px: a rock smaller than three yards across is not drawn
 DROP = 2.5                                               # yards between neighbours shown that make a cliff
 ROCK = (84, 60, 44)
 NONE = 999.0
+
+
+def label(mask):
+    """Numbers the joined parts of a mask (by their sides): (labels, -1 outside the mask; count)."""
+    ids = np.full(mask.shape, -1, np.int64)
+    ids[mask] = np.arange(mask.sum())
+    a = np.concatenate([ids[:-1][mask[:-1] & mask[1:]], ids[:, :-1][mask[:, :-1] & mask[:, 1:]]])
+    b = np.concatenate([ids[1:][mask[:-1] & mask[1:]], ids[:, 1:][mask[:, :-1] & mask[:, 1:]]])
+    parent = np.arange(mask.sum())
+    while True:
+        pa, pb = parent[a], parent[b]
+        if (pa == pb).all():
+            break
+        np.minimum.at(parent, np.maximum(pa, pb), np.minimum(pa, pb))
+        while True:
+            up = parent[parent]
+            if (up == parent).all():
+                break
+            parent = up
+    roots, inv = np.unique(parent, return_inverse=True)
+    out = np.full(mask.shape, -1, np.int64)
+    out[mask] = inv
+    return out, len(roots)
 
 
 class Ground:
@@ -77,6 +106,8 @@ class Ground:
         self.light = np.zeros((LAYERS, h, wd), np.float32)
         self.chamber = np.full((LAYERS, h, wd), -1, np.int16)
         self.rock = np.zeros((len(model.bounds), h, wd), bool)
+        self.tall = np.full((h, wd), -NONE, np.float32)    # the highest thing that is not ceiling
+        self.roof = np.full((h, wd), NONE, np.float32)     # the lowest ceiling
         self.water = np.full((len(model.bounds), h, wd), NONE, np.float32)
         for g in range(len(model.bounds)):
             self._chamber(g)
@@ -90,7 +121,7 @@ class Ground:
         n = np.cross(v[tris[:, 1]] - v[tris[:, 0]], v[tris[:, 2]] - v[tris[:, 0]])
         n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
         shade = np.clip(0.55 + 0.45 * (n @ np.array([-0.5, 0.5, 0.7])), 0, 1)
-        for t in np.where(n[:, 2] > STEEP)[0]:
+        for t in range(len(tris)):
             i = tris[t]
             x, y, z = px[i], py[i], v[i, 2]
             if z.min() >= hi:
@@ -107,6 +138,12 @@ class Ground:
             zi = l0 * z[0] + l1 * z[1] + l2 * z[2]
             m = (l0 >= -0.02) & (l1 >= -0.02) & (l2 >= -0.02) & (zi < hi)
             box = (slice(y0, y1 + 1), slice(x0, x1 + 1))
+            if n[t, 2] < -0.3:
+                self.roof[box][m] = np.minimum(self.roof[box][m], zi[m])
+                continue
+            self.tall[box][m] = np.maximum(self.tall[box][m], zi[m])
+            if n[t, 2] <= STEEP:
+                continue
             if n[t, 2] <= FLAT:
                 self.rock[g][box] |= m
                 continue
@@ -199,11 +236,60 @@ class Ground:
             edge[a] |= d
             edge[b] |= d
         edge = np.asarray(Image.fromarray((edge * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
-        return height, light, chamber, rock, edge & there
+        # What stands in the way inside the cave: the holes in its ground, and the small pieces
+        # (tops) standing over it. Each is a pillar (it meets the ceiling, or is PILLAR yards
+        # tall): left open, like the cave's own wall; or a rock big enough to walk round; or
+        # nothing a map need show, and then it is floor.
+        # (a boulder's top: not a shelf along a wall, which is a piece of some size, nor under water)
+        boulder = (self.z != NONE) & ~self.big & mine & (self.size[np.maximum(self.piece, 0)] < SHELF)
+        small = np.where(boulder, self.z, -NONE).max(axis=0)
+        for g in chambers:
+            small[(chamber == g) & (self.water[g] != NONE) & (self.water[g] > small)] = -NONE
+        outside, _ = label(~there)
+        rim = np.unique(np.concatenate([outside[0], outside[-1], outside[:, 0], outside[:, -1]]))
+        inside = ~there & ~np.isin(outside, rim)
+        tops = there & (small > height + 1.0)
+        parts, n = label(inside | tops)
+        ys, xs = np.where(parts >= 0)
+        order = np.argsort(parts[ys, xs], kind="stable")
+        ys, xs = ys[order], xs[order]
+        cuts = np.searchsorted(parts[ys, xs], np.arange(n + 1))
+        pillar, stone = np.zeros(there.shape, bool), np.zeros(there.shape, bool)
+        for c in range(n):
+            yy, xx = ys[cuts[c]:cuts[c + 1]], xs[cuts[c]:cuts[c + 1]]
+            box = (slice(max(0, yy.min() - 6), yy.max() + 7), slice(max(0, xx.min() - 6), xx.max() + 7))
+            around = there[box] & (parts[box] != c)
+            if not around.any():
+                continue
+            floor = float(np.median(height[box][around]))
+            top = float(self.tall[yy, xx].max()) - floor
+            roof = self.roof[box][around]
+            roof = roof[(roof != NONE) & (roof > floor + 1)]
+            roof = float(np.median(roof)) - floor if len(roof) else NONE
+            if not inside[yy, xx].any():
+                # the ground goes on under it: a boulder lying on the floor if it is low; if high,
+                # rock hanging from the ceiling, which is nothing to a walker
+                top = float(small[yy, xx].max()) - floor
+                if 1.0 < top < 6.0 and len(yy) >= MIN_ROCK:
+                    stone[yy, xx] = True
+            elif top >= PILLAR or top >= roof - 3:
+                if len(yy) >= MIN_ROCK:
+                    pillar[yy, xx] = True
+                else:
+                    stone[yy, xx] = True
+            elif top >= 1.5 and len(yy) >= MIN_ROCK:
+                stone[yy, xx] = True
+            else:   # floor
+                gone = ~there[yy, xx]
+                height[yy[gone], xx[gone]] = floor
+                light[yy[gone], xx[gone]] = 0.8
+        there = height != NONE
+        rock &= ~there
+        return height, light, chamber, (rock | stone) & ~pillar, edge & there & ~stone & ~pillar, pillar
 
     def paint(self, chambers, crag_below=None):
-        height, light, chamber, rock, edge = self.sheet(chambers, crag_below)
-        there = height != NONE
+        height, light, chamber, rock, edge, pillar = self.sheet(chambers, crag_below)
+        there = (height != NONE) & ~rock & ~pillar
         wet = np.zeros(there.shape, bool)
         for g in chambers:
             wet |= there & (chamber == g) & (self.water[g] != NONE) & (self.water[g] > height + 0.1)
@@ -221,7 +307,7 @@ class Ground:
         a = Image.fromarray(((there | rock) * 255).astype(np.uint8))
         a = a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
         a = a.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))
-        img[..., 3] = np.asarray(a)
+        img[..., 3] = np.asarray(a) * ~pillar
         return Image.fromarray(img)
 
     def report(self):

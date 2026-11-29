@@ -70,7 +70,7 @@ Image 1 is a plain survey diagram, seen from straight above, of the walkable gro
 - blue is water;
 - a dark brown patch is rock standing on the ground: the foot of a cave wall, a pillar, a boulder or a rockfall, where nobody can walk;
 - a thin dark brown line across or along the sand is the edge of a drop: the ground on one side is yards higher than on the other and nobody can walk across the line. Where a strip of paler ground runs between two such lines across darker ground, it is a natural rock bridge passing over a lower passage;
-- flat grey is nothing: around the cave it is the outside, and a grey hole inside the ground is solid rock too.
+- flat grey is not cave: around the cave it is the solid rock outside, and a grey hole inside the ground is a pillar of that same rock, joining floor to ceiling.
 The other images are official dungeon map sheets from the game, shown only for their art style. Study how they draw cave floors, cave walls, rock outcrops, ledges and water.
 
 Paint a new dungeon map sheet of the place in image 1, in exactly the style of those sheets: an aged tan parchment page filling the whole image, with the cave painted on it top-down in the game's hand-painted map style (pale earthen floors, a dark irregular rim of rock wall around every chamber and tunnel, soft shadows, muted earthy colours), fading into bare parchment around the edges.
@@ -79,9 +79,9 @@ Requirements:
 - Landscape 3:2 image (1536x1024).
 - Keep the layout of image 1 exactly: the same chambers, tunnels, openings and water, in the same positions, sizes and proportions. Do not add, remove, mirror, straighten or rearrange anything. Every passage that is open in image 1 stays open and every gap between passages stays closed.
 - Image 1 gives positions only. Do not copy its flat colours, its facets, its jagged triangle edges or any stray speck or line: draw smooth natural cave outlines through them, as in the style sheets.
-- Make what can be walked on unmistakable. Floors are pale and clean. Every dark brown patch and every grey hole inside the floor is painted as a solid mass of dark, heavily outlined rock (a pillar or pile of boulders seen from above) with a cast shadow, clearly different from the floor, so that blocked ground reads at a glance. Do not scatter rocks, rubble or dark patches anywhere else on the floors.
+- Make what can be walked on unmistakable. Floors are pale and clean. Two kinds of thing stand in the floor, and they must look different. A grey hole inside the floor is a pillar: paint it as a hole in the map, exactly like the outside of the cave - the same flat parchment tone as the page around the cave, ringed by the same dark rim of wall as the cave's outer edge, with no boulder, no shading and no highlight on top. A dark brown patch is a loose rock or boulder lying on the floor: paint it as a small solid mass of dark, heavily outlined rock with a cast shadow. Keep each where it is and at its size. Do not add rocks, rubble, dots or dark patches anywhere else on the floors, and do not turn a pillar into a boulder or a boulder into a pillar.
 - Every thin dark line in image 1 is kept, exactly where it is, as a firm dark cliff edge with a shadow cast onto the lower (darker) side, so that it is plain the two sides are at different heights and do not join. Never smooth a line away or merge the ground on its two sides into one open floor. A bridge is drawn passing over the lower passage, which disappears beneath it. Higher ground stays a little paler than lower ground.
-- Water is a muted blue-green with a darker shoreline.
+- Water is a muted blue-green with a darker shoreline, and only where image 1 is blue: the same pools, of the same shape and size. Never paint water anywhere else, least of all in a grey hole or on a dark brown patch.
 - The cave sits in exactly the same place on the page as in image 1 and at the same size: do not centre it or move it up or down, with plain parchment everywhere else. The flat grey around it is not rock to be painted: it becomes parchment.
 - No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures.
 """

@@ -16,7 +16,10 @@
   plateau is on neither). The ground is followed as you can walk it:
   where one tunnel crosses over another (twice in the Winding Chasm) the
   bridge is drawn over the passage beneath, drops are drawn as cliffs,
-  and rocks and pillars you cannot walk through as rocks. Its halls are the
+  pillars that reach the ceiling are holes in the map like the cave's
+  own wall, and loose rocks are drawn only where they are big enough to
+  walk round. Each boss has the game's painted skull where it stands and
+  the way in has its swirl, as on the game's own sheets. Its halls are the
   game's (Screaming Gully, Pit of Fangs, Dreamer's Rock, Crag of the
   Everliving), with the Winding Chasm in three parts: where you come in,
   Lord Pythas' end and Skum's. Bosses and creatures are placed by where

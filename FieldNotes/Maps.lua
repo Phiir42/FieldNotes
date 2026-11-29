@@ -3393,7 +3393,7 @@ do
 	local floor = { cols = 2, tile = 512, tiles = { DIR .. "wailing-caverns-1-t1", DIR .. "wailing-caverns-1-t2", DIR .. "wailing-caverns-1-t3", DIR .. "wailing-caverns-1-t4" }, areas = {}, count = 0 }
 	floor.name = "Lower caverns"
 	floor.start = { mask = DIR .. "wailing-caverns-1-start", x = 368, y = 246, w = 325, h = 403 }
-	floor.areas[key("Screaming Gully")] = { mask = DIR .. "wailing-caverns-1-01", x = 357, y = 128, w = 391, h = 244 }
+	floor.areas[key("Screaming Gully")] = { mask = DIR .. "wailing-caverns-1-01", x = 357, y = 128, w = 383, h = 244 }
 	floor.areas[key("Screaming Gully")].n = 1
 	floor.areas["#1"] = floor.areas[key("Screaming Gully")]
 	floor.count = floor.count + 1
