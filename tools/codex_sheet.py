@@ -12,13 +12,21 @@ refs/preview/<slug>-1-cells.png) and run python tools/make_maps.py.
 --dry only writes the layout references (refs/minimap/<slug>-layout.png).
 """
 import glob, os, subprocess, sys, time
+
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw_minimap_sheet import SHEETS, ROOT, W, H
 
-CROPS = dict({k: v["crop"] for k, v in SHEETS.items()}, **{"alcaz-prison": (120, 170, 450, 390)})
-# (what it is, which of the game's sheets to imitate)
+CROPS = dict({k: v["crop"] for k, v in SHEETS.items()}, **{
+    "alcaz-prison": (120, 170, 450, 390),
+    # the two levels of the whole cave's minimap (wailing-caverns), each in the middle of its page
+    "wailing-caverns-lower": (-388, -82, 1588, 1235),
+    "wailing-caverns-upper": (360, -82, 2336, 1235),
+})
+CAVES = ["wailing-caverns-1", "ragefire-chasm-1", "razorfen-kraul-1", "blackfathom-deeps-1"]
+# (what it is, which of the game's sheets to imitate: one, or several for a layout drawn from the ground)
 ABOUT = {
     "alcaz-prison": ("a stone prison of corridors, cell blocks and round chambers", "scarlet-monastery-2"),
     "the-hall-of-thanes": ("a dwarven hall of stone chambers below, opening onto snowy mountain ledges above", "scarlet-monastery-2"),
@@ -30,6 +38,13 @@ ABOUT = {
     "wailing-caverns": ("a winding natural cave system with no buildings: a spiral pit in the west, a long river gully through "
                         "the middle, a pool with an island in the north, a great round cavern with a pond at its centre in the "
                         "south, and a maze of twisting tunnels with small pools in the east", "wailing-caverns-1"),
+    "wailing-caverns-lower": ("the lower level of a winding natural cave system with no buildings: a spiral pit in the west, "
+                              "a long river gully through the middle, a pool with an island in the north, a great round "
+                              "cavern studded with rock pillars around a pond in the south, and a long cavern floor with a "
+                              "stream in the south-east", CAVES),
+    "wailing-caverns-upper": ("the upper level of a winding natural cave system with no buildings: a maze of twisting "
+                              "tunnels with a few small pools, and in the west a tall cavern with a stream along its floor, "
+                              "narrow ledges climbing its western wall and a high flat plateau at its northern end", CAVES),
     "excavation-site-wetlands": ("a marshy valley between rocky hills: a pond with wooden docks, a winding stream valley, and a dig site with bones and a square excavation", "zul-farrak-1"),
 }
 PROMPT = """Generate one image with your image generation tool. Do not write code.
@@ -45,6 +60,29 @@ Requirements:
 - No text, no labels, no numbers, no legend, no compass, no title banner, no icons.
 """
 
+# for a layout drawn from the dungeon's own ground (tools/wailing_caverns_levels.py): several style sheets
+GROUND = """Generate one image with your image generation tool. Do not write code.
+
+Image 1 is a plain survey diagram, seen from straight above, of the walkable ground of a World of Warcraft dungeon: {what}. It is not art. In it:
+- sand colour is ground you can walk on; paler sand is higher ground, darker sand is lower, and a sudden change of shade is a ledge or a drop;
+- blue is water;
+- dark brown is rock standing on the ground: the foot of a cave wall, a pillar, a boulder or a rockfall, where nobody can walk (a small patch of sand ringed by dark brown is the top of such a rock, not floor);
+- flat grey is nothing: around the cave it is the outside, and a grey hole inside the ground is solid rock too.
+The other images are official dungeon map sheets from the game, shown only for their art style. Study how they draw cave floors, cave walls, rock outcrops, ledges and water.
+
+Paint a new dungeon map sheet of the place in image 1, in exactly the style of those sheets: an aged tan parchment page filling the whole image, with the cave painted on it top-down in the game's hand-painted map style (pale earthen floors, a dark irregular rim of rock wall around every chamber and tunnel, soft shadows, muted earthy colours), fading into bare parchment around the edges.
+
+Requirements:
+- Landscape 3:2 image (1536x1024).
+- Keep the layout of image 1 exactly: the same chambers, tunnels, openings and water, in the same positions, sizes and proportions. Do not add, remove, mirror, straighten or rearrange anything. Every passage that is open in image 1 stays open and every gap between passages stays closed.
+- Image 1 gives positions only. Do not copy its flat colours, its facets, its jagged triangle edges or any stray speck or line: draw smooth natural cave outlines through them, as in the style sheets.
+- Make what can be walked on unmistakable. Floors are pale and clean. Every dark brown patch and every grey hole inside the floor is painted as a solid mass of dark, heavily outlined rock (a pillar or pile of boulders seen from above) with a cast shadow, clearly different from the floor, so that blocked ground reads at a glance. Do not scatter rocks, rubble or dark patches anywhere else on the floors.
+- Ledges and drops (sudden changes of shade in image 1) are drawn as a dark cliff line with a shadow on the lower side; higher ground stays a little paler than lower ground.
+- Water is a muted blue-green with a darker shoreline.
+- The cave sits in exactly the same place on the page as in image 1 and at the same size: do not centre it or move it up or down, with plain parchment everywhere else. The flat grey around it is not rock to be painted: it becomes parchment.
+- No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures.
+"""
+
 
 def layout(slug):
     src = Image.open(os.path.join(ROOT, "refs", "minimap", slug + ".png")).convert("RGBA")
@@ -57,19 +95,41 @@ def layout(slug):
     return path
 
 
+def register(img, ref):
+    """The painting moved to lie on its layout reference: the painter keeps the shape and
+    size of a cave but lets it wander on the page, and its marks are placed by the layout."""
+    lay = np.asarray(Image.open(ref).convert("RGB")).astype(np.int16)
+    want = (np.abs(lay - 110).max(axis=2) > 12).astype(np.float32)
+    a = np.asarray(img).astype(np.float32)
+    e = int(H * 0.06)
+    paper = np.median(np.concatenate([a[:e].reshape(-1, 3), a[-e:].reshape(-1, 3)]), axis=0)
+    got = (np.sqrt(((a - paper) ** 2).sum(axis=2)) > 40).astype(np.float32)
+    corr = np.fft.irfft2(np.fft.rfft2(want) * np.conj(np.fft.rfft2(got)), want.shape)
+    dy, dx = np.unravel_index(corr.argmax(), corr.shape)
+    dy, dx = (dy + H // 2) % H - H // 2, (dx + W // 2) % W - W // 2
+    print("  moved by (%d, %d)" % (dx, dy))
+    ys, xs = np.clip(np.arange(H) - dy, 0, H - 1), np.clip(np.arange(W) - dx, 0, W - 1)
+    return Image.fromarray(np.asarray(img)[ys][:, xs])
+
+
 def paint(slug):
     what, style = ABOUT[slug]
     ref, started = layout(slug), time.time()
-    subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref,
-                    "-i", os.path.join(ROOT, "refs", style + ".png"), "-"],
-                   input=PROMPT.format(what=what), text=True, cwd=ROOT, shell=(os.name == "nt"), check=True)
+    styles = [style] if isinstance(style, str) else style
+    images = [a for s in styles for a in ("-i", os.path.join(ROOT, "refs", s + ".png"))]
+    subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref, *images, "-"],
+                   input=(PROMPT if isinstance(style, str) else GROUND).format(what=what),
+                   text=True, cwd=ROOT, shell=(os.name == "nt"), check=True)
     made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
                                  recursive=True) if os.path.getmtime(p) > started]
     if not made:
         print("!!", slug, "Codex made no image")
         return
     out = os.path.join(ROOT, "tools", "art", slug + ".png")
-    Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS).save(out)
+    img = Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
+    if not isinstance(style, str):
+        img = register(img, ref)
+    img.save(out)
     print("wrote", out)
 
 

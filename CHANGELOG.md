@@ -8,12 +8,16 @@
   marks keep their size. Seen whole, rolling back still scrolls the page.
 - Wailing Caverns has a map of the whole cave. The game's own map is of
   the cave after it was cut down and lacks most of the Winding Chasm, so
-  the sheet is painted from the cave's own minimap. Its halls are the
+  it is painted anew, from the cave's own floor as the game's files have
+  it (the minimap would not do: rock of the ceiling lies over the floor
+  in it). Two sheets: the lower caverns, and the upper with the Winding
+  Chasm and the Crag of the Everliving seen from above, since the Crag's
+  ledges and Serpentis' plateau lie over its floor. Rocks and pillars
+  you cannot walk through are drawn as rocks. Its halls are the
   game's (Screaming Gully, Pit of Fangs, Dreamer's Rock, Crag of the
   Everliving), with the Winding Chasm in three parts: where you come in,
   Lord Pythas' end and Skum's. Bosses and creatures are placed by where
-  they stand, and the passage you arrive in shows from the start. (One
-  sheet for now: the Crag's ledges lie over one another on it.)
+  they stand, and the passage you arrive in shows from the start.
 - Zul'Farrak: the graveyard and the pool had changed places, so Zum'rah's
   zombies and dead heroes uncovered the pool and Gahz'rilla's soul eaters
   the graveyard. Each now uncovers its own.

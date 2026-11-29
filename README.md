@@ -44,7 +44,8 @@ you walk, the creatures you fight, the bosses you face and what they drop.
 Maps ship for the 26 classic dungeons and raids (Ragefire Chasm to Naxxramas)
 and for the nine new Forever dungeons. The City of Dalaran uses the game's own
 map of the city; the other new dungeons' maps are painted from their minimaps,
-as is Wailing Caverns', which Forever has whole and the game's map does not.
+and Wailing Caverns', which Forever has whole and the game's map does not, from
+the cave's own floor in the game's files (two sheets, lower and upper).
 Which room is which on those is a first guess, except in the Excavation Site,
 which follows a real run.
 

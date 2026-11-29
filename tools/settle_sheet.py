@@ -32,7 +32,7 @@ FILL = {"excavation-site-wetlands"}
 # is the colour of the paper. The layout reference the painting was made from
 # (refs/minimap/<slug>-layout.png, flat grey around the dungeon) gives the outline,
 # widened by the painted walls and by what the painter moved.
-OUTLINE = {"wailing-caverns": 13}  # px to widen it
+OUTLINE = {"wailing-caverns-lower": 13, "wailing-caverns-upper": 13}  # px to widen it
 
 
 def fill_holes(on):
