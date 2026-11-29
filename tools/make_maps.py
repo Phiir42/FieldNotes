@@ -71,7 +71,7 @@ OVERLAP = 5          # px a piece reaches into its neighbours, so no seam shows
 FEATHER = 3          # px blur on piece edges
 REACH = 150          # px: drawing further than this from every seed is decoration
 ART_TILE = 512       # shipped sheets are cut into tiles of this many sheet px...
-ART_SCALE = 0.5      # ...stored at this fraction of that size
+ART_SCALE = 1        # ...stored at this fraction of that size (the game's own sheets are full size, and the map zooms)
 
 
 def world_frame(floor, inst, bounds):
