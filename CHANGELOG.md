@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0-beta.14 – not yet released
+## 0.2.0-beta.14
 
 - The map can be looked at closer: roll the mouse wheel over it to bring
   what is under the cursor up to three times nearer, drag the map to move
