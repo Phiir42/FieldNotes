@@ -327,6 +327,19 @@ class Ground:
         img[..., 3] = (ground | wall) * 255
         return Image.fromarray(img)
 
+    def heights(self, chambers, crag_below=None):
+        """The sheet's ground coloured by height (blue low, red high), for tracing over."""
+        import colorsys
+        height = self.sheet(chambers, crag_below)[0]
+        there = height != NONE
+        lo, hi = np.percentile(height[there], [1, 99])
+        k = (np.clip((np.where(there, height, lo) - lo) / max(1.0, hi - lo), 0, 1) * 255).astype(np.uint8)
+        lut = np.array([[int(c * 255) for c in colorsys.hsv_to_rgb(0.66 * (1 - i / 255), 0.8, 0.95)] for i in range(256)], np.uint8)
+        img = np.zeros(there.shape + (4,), np.uint8)
+        img[..., :3] = lut[k]
+        img[..., 3] = there * 255
+        return Image.fromarray(img)
+
     def report(self):
         model = self.model
         pieces = np.unique(self.piece[self.big])
@@ -366,10 +379,12 @@ def main():
     ground.report()
     if "--check" in sys.argv:
         return
-    for name, img in (("lower", ground.paint(set(range(len(model.bounds))) - UPPER - BEFORE, SPLIT)),
-                      ("upper", ground.paint(UPPER | {CRAG}))):
+    for name, chambers, below in (("lower", set(range(len(model.bounds))) - UPPER - BEFORE, SPLIT),
+                                  ("upper", UPPER | {CRAG}, None)):
         path = os.path.join(w.OUT, "%s-%s.png" % (NAME, name))
-        model.finish(img).save(path)
+        model.finish(ground.paint(chambers, below)).save(path)
+        # (for the sheet painter, tools/sheet_painter.py, to trace over)
+        model.finish(ground.heights(chambers, below)).save(path[:-4] + "-heights.png")
         print(path)
 
 

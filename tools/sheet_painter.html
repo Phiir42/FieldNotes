@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sheet painter</title>
+<style>
+  :root { --bg: #1d1a16; --panel: #2a251f; --line: #4a4136; --text: #e8dcc6; --dim: #a8997f; --gold: #d8b24a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-columns: 290px 1fr; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 10px 12px; overflow-y: auto; }
+  h1 { font-size: 15px; margin: 0 0 8px; color: var(--gold); }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 14px 0 6px; }
+  select, button, input[type=number] { background: #1d1a16; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--gold); }
+  button.on { background: var(--gold); color: #1d1a16; border-color: var(--gold); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+  .layer { display: grid; grid-template-columns: 18px 1fr 80px; gap: 6px; align-items: center; margin: 3px 0; }
+  .layer.none { opacity: .4; }
+  .layer label { cursor: pointer; }
+  .layer.active label { color: var(--gold); font-weight: 600; }
+  input[type=range] { width: 100%; }
+  .swatch { width: 14px; height: 14px; border: 1px solid #000; display: inline-block; vertical-align: -2px; margin-right: 5px; }
+  .kind { display: block; width: 100%; text-align: left; margin: 2px 0; }
+  #log { white-space: pre-wrap; color: var(--dim); font: 11px/1.35 Consolas, monospace; margin-top: 8px; max-height: 200px; overflow-y: auto; }
+  #stage { position: relative; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; }
+  #view { cursor: crosshair; }
+  #hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: #1d1a16cc; padding: 3px 8px; border-radius: 4px; pointer-events: none; }
+  .note { color: var(--dim); font-size: 12px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Sheet painter</h1>
+  <div class="row"><select id="sheet"></select></div>
+
+  <h2>Layers</h2>
+  <div id="layers"></div>
+  <p class="note">Click a name to paint on it (underpainting or painting). The box shows it; the slider fades it.</p>
+
+  <h2>Tool</h2>
+  <div class="row" id="tools"></div>
+  <div class="row" style="flex-wrap:nowrap">Size <input id="size" type="range" min="1" max="60" value="8" style="flex:1"><span id="sizeN" style="width:2em;text-align:right">8</span></div>
+  <div id="kinds"></div>
+  <div class="row" id="colourRow">Colour <span class="swatch" id="colour"></span><span class="note">pick with the picker, or Alt+click</span></div>
+  <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+
+  <h2>Underpainting</h2>
+  <div class="row"><button id="keepLayout">Save</button><button id="forget">Back to the game's</button></div>
+  <div class="row"><button id="repaint">Repaint with Codex</button></div>
+  <h2>Painting</h2>
+  <div class="row"><button id="keepPainting">Save</button><button id="finish">Finish (parchment and marks)</button></div>
+  <div class="row"><button id="build">Build and install</button></div>
+  <div id="log"></div>
+</aside>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="hint"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LAYERS = [
+  { id: "minimap", name: "Minimap", show: false, fade: 1 },
+  { id: "heights", name: "Heights", show: false, fade: 1 },
+  { id: "layout", name: "Underpainting", show: true, fade: 1, paint: true },
+  { id: "painting", name: "Painting", show: false, fade: 1, paint: true },
+  { id: "finished", name: "Finished", show: false, fade: 1 },
+  { id: "spawns", name: "Spawn points", show: false, fade: 1, drawn: true },
+  { id: "marks", name: "Bosses and way in", show: true, fade: 1, drawn: true },
+];
+const TOOLS = [["brush", "Brush"], ["erase", "Eraser"], ["pick", "Picker"], ["clone", "Clone"], ["pan", "Hand"]];
+const state = { slug: null, info: null, active: "layout", tool: "brush", size: 8, kind: null, colour: [200, 180, 124],
+                scale: 1, ox: 0, oy: 0, undo: [], redo: [], dirty: {}, cloneFrom: null, cloneOff: null, mouse: null };
+const view = $("view"), ctx = view.getContext("2d");
+
+function layer(id) { return LAYERS.find(l => l.id === id); }
+function say(text) { $("log").textContent = text; }
+function rgb(c) { return "rgb(" + c.join(",") + ")"; }
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  return r.json();
+}
+
+function loadPicture(l) {
+  return new Promise(done => {
+    const img = new Image();
+    img.onload = () => {
+      l.canvas = document.createElement("canvas");
+      l.canvas.width = state.info.width; l.canvas.height = state.info.height;
+      l.canvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+      done();
+    };
+    img.onerror = () => { l.canvas = null; done(); };
+    img.src = "/img?slug=" + state.slug + "&layer=" + l.id + "&t=" + Date.now();
+  });
+}
+
+async function open(slug) {
+  state.slug = slug;
+  state.info = await api("/api/sheet?slug=" + slug);
+  await Promise.all(LAYERS.filter(l => !l.drawn).map(loadPicture));
+  state.undo = []; state.redo = []; state.dirty = {};
+  if (!layer(state.active).canvas) state.active = "layout";
+  buildPanel();
+  fit();
+  say(state.info.hand ? "The underpainting is the one saved by hand." : "The underpainting is the one drawn from the game's files.");
+}
+
+function buildPanel() {
+  const box = $("layers"); box.textContent = "";
+  for (const l of LAYERS) {
+    const row = document.createElement("div");
+    const there = l.drawn || l.canvas;
+    row.className = "layer" + (there ? "" : " none") + (l.id === state.active ? " active" : "");
+    const check = document.createElement("input"); check.type = "checkbox"; check.checked = l.show && !!there; check.disabled = !there;
+    check.onchange = () => { l.show = check.checked; draw(); };
+    const name = document.createElement("label"); name.textContent = l.name + (l.paint ? (state.dirty[l.id] ? " *" : "") : "");
+    if (l.paint && there) name.onclick = () => { state.active = l.id; l.show = true; buildPanel(); draw(); };
+    const fade = document.createElement("input"); fade.type = "range"; fade.min = 0; fade.max = 100; fade.value = l.fade * 100;
+    fade.oninput = () => { l.fade = fade.value / 100; draw(); };
+    row.append(check, name, fade); box.append(row);
+  }
+  const tools = $("tools"); tools.textContent = "";
+  for (const [id, name] of TOOLS) {
+    const b = document.createElement("button"); b.textContent = name; b.className = state.tool === id ? "on" : "";
+    b.onclick = () => { state.tool = id; buildPanel(); hint(); };
+    tools.append(b);
+  }
+  const kinds = $("kinds"); kinds.textContent = "";
+  const onLayout = state.active === "layout";
+  $("colourRow").style.display = onLayout ? "none" : "";
+  if (onLayout) {
+    for (const [name, c] of Object.entries(state.info.kinds)) {
+      if (!state.kind) state.kind = name;
+      const b = document.createElement("button"); b.className = "kind" + (state.kind === name ? " on" : "");
+      const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = rgb(c);
+      b.append(sw, name); b.onclick = () => { state.kind = name; state.tool = "brush"; buildPanel(); };
+      kinds.append(b);
+    }
+  }
+  $("colour").style.background = rgb(state.colour);
+  $("keepLayout").disabled = !state.dirty.layout;
+  $("keepPainting").disabled = !state.dirty.painting;
+  hint();
+}
+
+function hint() {
+  const t = { brush: "Drag to paint. Shift+click draws a straight line from the last point.",
+              erase: state.active === "layout" ? "Drag to paint nothing (the page outside the cave)." : "Drag to bring back the painting as it was loaded.",
+              pick: "Click to take the colour or kind under the cursor.",
+              clone: "Alt+click where to copy from, then drag to paint that there (painting only).",
+              pan: "Drag to move the sheet." }[state.tool];
+  $("hint").textContent = t + "  Wheel: zoom. Right-drag or Space+drag: move. Ctrl+Z / Ctrl+Y: undo, redo.";
+}
+
+function fit() {
+  const s = $("stage"); view.width = s.clientWidth; view.height = s.clientHeight;
+  state.scale = Math.min(view.width / state.info.width, view.height / state.info.height) * 0.96;
+  state.ox = (view.width - state.info.width * state.scale) / 2;
+  state.oy = (view.height - state.info.height * state.scale) / 2;
+  draw();
+}
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#14110e"; ctx.fillRect(0, 0, view.width, view.height);
+  ctx.setTransform(state.scale, 0, 0, state.scale, state.ox, state.oy);
+  ctx.imageSmoothingEnabled = state.scale < 2;
+  for (const l of LAYERS) {
+    if (!l.show) continue;
+    ctx.globalAlpha = l.fade;
+    if (l.canvas) ctx.drawImage(l.canvas, 0, 0);
+    else if (l.id === "spawns") {
+      for (const [name, x, y] of state.info.spawns) {
+        ctx.fillStyle = "#ff3df2"; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill();
+      }
+    } else if (l.id === "marks") {
+      ctx.font = "9px Segoe UI"; ctx.lineWidth = 1.2;
+      for (const [name, x, y] of state.info.marks) {
+        ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
+        ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(x, y, 7.2, 0, 7); ctx.stroke();
+        ctx.fillStyle = "#000"; ctx.fillText(name, x + 10.5, y + 3.5); ctx.fillStyle = "#fff"; ctx.fillText(name, x + 10, y + 3);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#000"; ctx.lineWidth = 1 / state.scale; ctx.strokeRect(0, 0, state.info.width, state.info.height);
+  if (state.mouse && state.tool !== "pan" && state.tool !== "pick") {
+    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(state.mouse.x, state.mouse.y, state.size / 2, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(state.mouse.x, state.mouse.y, state.size / 2 + 1 / state.scale, 0, 7); ctx.stroke();
+  }
+  if (state.tool === "clone" && state.cloneFrom) {
+    const p = state.cloneOff && state.mouse ? { x: state.mouse.x + state.cloneOff.x, y: state.mouse.y + state.cloneOff.y } : state.cloneFrom;
+    ctx.strokeStyle = "#5cf"; ctx.beginPath(); ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5); ctx.stroke();
+  }
+}
+
+function at(e) {
+  const r = view.getBoundingClientRect();
+  return { x: (e.clientX - r.left - state.ox) / state.scale, y: (e.clientY - r.top - state.oy) / state.scale };
+}
+
+function snapshot() {
+  const l = layer(state.active), c = l.canvas.getContext("2d");
+  state.undo.push({ id: l.id, data: c.getImageData(0, 0, l.canvas.width, l.canvas.height) });
+  if (state.undo.length > 30) state.undo.shift();
+  state.redo = [];
+  if (l.id === "painting" && !l.first) l.first = c.getImageData(0, 0, l.canvas.width, l.canvas.height);
+}
+
+function step(from, to) {
+  const which = from.pop();
+  if (!which) return;
+  const l = layer(which.id), c = l.canvas.getContext("2d");
+  to.push({ id: l.id, data: c.getImageData(0, 0, l.canvas.width, l.canvas.height) });
+  c.putImageData(which.data, 0, 0);
+  state.dirty[l.id] = true; buildPanel(); draw();
+}
+
+// one dab of the tool at a point of the active layer
+function dab(p) {
+  const l = layer(state.active), c = l.canvas.getContext("2d"), r = state.size / 2;
+  if (state.tool === "clone" || (state.tool === "erase" && l.id === "painting")) {
+    // copy a soft disc: from the clone source, or from the painting as it was loaded
+    const src = state.tool === "clone" ? state.before : l.first;
+    if (!src) return;
+    const off = state.tool === "clone" ? state.cloneOff : { x: 0, y: 0 };
+    const x0 = Math.round(p.x - r), y0 = Math.round(p.y - r), n = Math.max(1, Math.round(state.size));
+    const dst = c.getImageData(x0, y0, n, n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const d = Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) / (n / 2);
+      if (d >= 1) continue;
+      const sx = Math.round(x0 + i + off.x), sy = Math.round(y0 + j + off.y);
+      if (sx < 0 || sy < 0 || sx >= src.width || sy >= src.height) continue;
+      const a = Math.min(1, (1 - d) * 3), s = (sy * src.width + sx) * 4, t = (j * n + i) * 4;
+      for (let k = 0; k < 3; k++) dst.data[t + k] = dst.data[t + k] * (1 - a) + src.data[s + k] * a;
+    }
+    c.putImageData(dst, x0, y0);
+    return;
+  }
+  const colour = l.id === "layout" ? state.info.kinds[state.tool === "erase" ? "nothing" : state.kind] : state.colour;
+  c.fillStyle = rgb(colour);
+  if (l.id === "layout") {            // hard-edged: a kind is told by its colour
+    const n = Math.max(1, Math.round(state.size));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++)
+      if (Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) <= n / 2) c.fillRect(Math.round(p.x - r) + i, Math.round(p.y - r) + j, 1, 1);
+  } else {
+    c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+  }
+}
+
+function stroke(a, b) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, state.size / 4)));
+  for (let i = 1; i <= n; i++) dab({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n });
+}
+
+function pick(p) {
+  const l = layer(state.active), d = l.canvas.getContext("2d").getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data;
+  if (l.id === "layout") {
+    let best = null, least = 1e9;
+    for (const [name, c] of Object.entries(state.info.kinds)) {
+      const dist = Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2]);
+      if (dist < least) { least = dist; best = name; }
+    }
+    state.kind = best;
+  } else state.colour = [d[0], d[1], d[2]];
+  state.tool = "brush"; buildPanel();
+}
+
+let drag = null, space = false, last = null;
+view.onpointerdown = e => {
+  view.setPointerCapture(e.pointerId);
+  const p = at(e);
+  if (e.button === 2 || e.button === 1 || space || state.tool === "pan") { drag = { pan: true, x: e.clientX, y: e.clientY }; return; }
+  if (e.button !== 0) return;
+  if (state.tool === "pick" || (e.altKey && state.tool !== "clone")) return pick(p);
+  if (state.tool === "clone") {
+    if (state.active !== "painting") return say("The clone stamp works on the painting: click its name in the layers.");
+    if (e.altKey) { state.cloneFrom = p; state.cloneOff = null; draw(); return; }
+    if (!state.cloneFrom) return say("Alt+click where to copy from first.");
+    if (!state.cloneOff) state.cloneOff = { x: state.cloneFrom.x - p.x, y: state.cloneFrom.y - p.y };
+  }
+  snapshot();
+  const c = layer(state.active).canvas;
+  state.before = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+  if (e.shiftKey && last) stroke(last, p); else dab(p);
+  drag = { from: p }; last = p;
+  state.dirty[state.active] = true; buildPanel(); draw();
+};
+view.onpointermove = e => {
+  const p = at(e); state.mouse = p;
+  if (drag && drag.pan) { state.ox += e.clientX - drag.x; state.oy += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; }
+  else if (drag) { stroke(drag.from, p); drag.from = p; last = p; }
+  draw();
+};
+view.onpointerup = () => { drag = null; };
+view.onpointerleave = () => { state.mouse = null; draw(); };
+view.oncontextmenu = e => e.preventDefault();
+view.onwheel = e => {
+  e.preventDefault();
+  const r = view.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const k = Math.min(24, Math.max(0.3, state.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2))) / state.scale;
+  state.ox = mx - (mx - state.ox) * k; state.oy = my - (my - state.oy) * k; state.scale *= k; draw();
+};
+window.onkeydown = e => {
+  if (e.code === "Space") { space = true; e.preventDefault(); }
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); step(state.undo, state.redo); }
+  if (e.ctrlKey && e.key.toLowerCase() === "y") { e.preventDefault(); step(state.redo, state.undo); }
+  if (e.key === "[") { $("size").value = state.size = Math.max(1, state.size - 2); $("sizeN").textContent = state.size; draw(); }
+  if (e.key === "]") { $("size").value = state.size = Math.min(60, state.size + 2); $("sizeN").textContent = state.size; draw(); }
+};
+window.onkeyup = e => { if (e.code === "Space") space = false; };
+window.onresize = () => { if (state.info) fit(); };
+window.onbeforeunload = e => { if (state.dirty.layout || state.dirty.painting) { e.preventDefault(); e.returnValue = ""; } };
+$("size").oninput = () => { state.size = +$("size").value; $("sizeN").textContent = state.size; };
+$("undo").onclick = () => step(state.undo, state.redo);
+$("redo").onclick = () => step(state.redo, state.undo);
+
+async function keep(id) {
+  const r = await api("/api/keep", { slug: state.slug, layer: id, png: layer(id).canvas.toDataURL("image/png") });
+  if (r.ok) { state.dirty[id] = false; if (id === "layout") state.info.hand = true; buildPanel(); }
+  say(r.message);
+  return r.ok;
+}
+$("keepLayout").onclick = () => keep("layout");
+$("keepPainting").onclick = () => keep("painting");
+$("forget").onclick = async () => {
+  if (!confirm("Throw away the underpainting saved by hand and go back to the one drawn from the game's files?")) return;
+  const r = await api("/api/forget", { slug: state.slug });
+  await loadPicture(layer("layout")); state.dirty.layout = false; state.info.hand = false; buildPanel(); draw(); say(r.message);
+};
+
+async function watch(after) {
+  const j = await api("/api/job");
+  say((j.running ? j.running + "...\n" : j.ok ? "Done.\n" : "It failed.\n") + j.log.join("\n"));
+  for (const id of ["repaint", "finish", "build"]) $(id).disabled = !!j.running;
+  if (j.running) return setTimeout(() => watch(after), 2000);
+  await Promise.all(["painting", "finished"].map(id => loadPicture(layer(id))));
+  layer("painting").first = null; state.dirty.painting = false;
+  if (j.ok && after) { layer(after).show = true; }
+  buildPanel(); draw();
+}
+$("repaint").onclick = async () => {
+  if (state.dirty.layout && !(await keep("layout"))) return;
+  if (!confirm("Have Codex paint this sheet anew from the underpainting? It takes some minutes and replaces the painting.")) return;
+  const r = await api("/api/repaint", { slug: state.slug }); say(r.message); if (r.ok) watch("finished");
+};
+$("finish").onclick = async () => {
+  if (state.dirty.painting && !(await keep("painting"))) return;
+  const r = await api("/api/finish", { slug: state.slug }); say(r.message); if (r.ok) watch("finished");
+};
+$("build").onclick = async () => {
+  say("Building...");
+  const r = await api("/api/build", { slug: state.slug }); say(r.message);
+};
+
+(async () => {
+  const list = await api("/api/list");
+  for (const s of list.slugs) { const o = document.createElement("option"); o.textContent = s; $("sheet").append(o); }
+  $("sheet").onchange = () => {
+    if ((state.dirty.layout || state.dirty.painting) && !confirm("Leave this sheet without saving?")) { $("sheet").value = state.slug; return; }
+    open($("sheet").value);
+  };
+  const first = list.slugs.includes(list.first) ? list.first : list.slugs[0];
+  $("sheet").value = first;
+  if (first) await open(first); else say("No sheet is painted from a layout yet (see tools/codex_sheet.py).");
+  const j = await api("/api/job"); if (j.running) watch("finished");
+})();
+</script>
+</body>
+</html>

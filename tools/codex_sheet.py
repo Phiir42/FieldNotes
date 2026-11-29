@@ -134,14 +134,26 @@ def conform(img, ref):
     return fixed, max(share) + (1 if hard > HARD else 0)
 
 
-def layout(slug):
-    src = Image.open(os.path.join(ROOT, "refs", "minimap", slug + ".png")).convert("RGBA")
+HAND = os.path.join(ROOT, "tools", "art", "layout")   # layouts put right by hand (tools/sheet_painter.py)
+
+
+def cropped(name, slug):
+    """A picture on the minimap's canvas (refs/minimap/<name>.png), cut and sized as the slug's sheet."""
+    src = Image.open(os.path.join(ROOT, "refs", "minimap", name + ".png")).convert("RGBA")
     left, top, right, bottom = CROPS[slug]
     flat = Image.new("RGBA", (right - left, bottom - top), (110, 110, 110, 255))  # (a crop may overhang the minimap)
     flat.alpha_composite(src.crop((max(left, 0), max(top, 0), min(right, src.width), min(bottom, src.height))),
                          (max(-left, 0), max(-top, 0)))
+    return flat.resize((W, H), Image.LANCZOS).convert("RGB")
+
+
+def layout(slug):
+    """Writes the layout reference a sheet is painted from and returns its path: the one put
+    right by hand (tools/art/layout/<slug>.png) if there is one, else the one drawn from the
+    game's files."""
     path = os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")
-    flat.resize((W, H), Image.LANCZOS).convert("RGB").save(path)
+    hand = os.path.join(HAND, slug + ".png")
+    (Image.open(hand).convert("RGB") if os.path.exists(hand) else cropped(slug, slug)).save(path)
     return path
 
 
