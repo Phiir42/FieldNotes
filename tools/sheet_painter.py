@@ -16,9 +16,11 @@ bench for each:
              (Codex) then works from instead of the layout drawn from the
              game's files. A sheet with no layout starts from an empty page.
   Paint      Codex's painting (tools/art/raw/<slug>.png): "Repaint" makes a
-             new one from the underpainting; "Check" shows where a painting
-             is off its underpainting and "Put right" mends those spots;
-             brush, clone stamp and soften for the rest.
+             new one from the underpainting, and with a part marked out
+             (the Part tool) only that part is painted again and set into the
+             painting; "Check" shows where a painting is off its underpainting
+             and "Put right" mends those spots; brush, clone stamp and soften
+             for the rest.
   Finish     the sheet on the journal's parchment (tools/art/<slug>.png) with
              its marks: drag the bosses' skulls and the way in, write names on
              it. Skulls and the way in are saved into the dungeon's definition
@@ -92,6 +94,7 @@ def info(slug):
     dungeon, f = floor_of(slug)
     out = {
         "slug": slug, "width": W, "height": H, "spawns": [], "bosses": [], "portal": None, "frame": None,
+        "undo_part": os.path.exists(before_part(slug)),
         "dungeon": dungeon and dungeon["slug"], "hand": codex_sheet.by_hand(slug), "extras": codex_sheet.extras(slug),
         "about": dict(zip(("what", "styles", "ground"), codex_sheet.about(slug))),
         "styles": sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(ROOT, "refs", "*.png"))),
@@ -277,6 +280,10 @@ def check(slug, mend):
             "spots": int(changed.sum()), "diff": to_url(Image.fromarray(mark))}
 
 
+def before_part(slug):
+    return os.path.join(ROOT, "refs", "minimap", slug + "-before-part.png")
+
+
 def start(name, commands):
     """Runs commands one after another in the background; /api/job tells how they are doing."""
     if job["running"]:
@@ -363,6 +370,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif self.path == "/api/check":
                 more = check(slug, bool(body.get("mend")))
                 ok, message = True, more.pop("message")
+            elif self.path == "/api/repaint" and body.get("box"):
+                box = [int(v) for v in body["box"]]
+                if len(box) != 4:
+                    raise ValueError("a part is four numbers")
+                ok, message = start("Repainting the part", [[tool("codex_sheet.py"), "--part", ",".join(map(str, box)), slug],
+                                                            [tool("settle_sheet.py"), slug]])
+            elif self.path == "/api/unpart":      # the painting as it was before the last part was repainted
+                if not os.path.exists(before_part(slug)):
+                    raise ValueError("no part has been repainted on this sheet")
+                os.replace(before_part(slug), os.path.join(ART, "raw", slug + ".png"))
+                ok, message = start("Taking the part back", [[tool("settle_sheet.py"), slug]])
             elif self.path == "/api/repaint":
                 ok, message = start("Repainting", [[tool("codex_sheet.py"), slug], [tool("settle_sheet.py"), slug]])
             elif self.path == "/api/finish":

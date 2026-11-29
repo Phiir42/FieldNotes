@@ -156,7 +156,8 @@ tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
   for every painted sheet: trace over the minimap, the ground's heights, the
   spawn points or a screenshot of your own; paint the layout (floor, rock,
   water) by hand, with the wall drawn for you; have Codex paint it, see where
-  the painting is off its layout and mend it; drag the skulls and the way
+  the painting is off its layout and mend it, or mark out a part and have
+  only that painted again; drag the skulls and the way
   in, write names on the sheet; finish, build and install.
   `python tools/test_painter.py` checks what it writes into the definitions.
 - `python tools/check_quest_marks.py`, `check_boss_marks.py` and

@@ -4,7 +4,7 @@ harm to the rest of it, and "Tidy" drawing a wall round painted ground.
 
     python tools/test_painter.py
 """
-import glob, os, sys
+import contextlib, glob, io, os, sys
 
 import numpy as np
 from PIL import Image
@@ -74,6 +74,49 @@ check("tidy draws a wall round the ground", rock[200 - 5, 450] and rock[300, 600
 check("tidy leaves the page beyond it empty", (out[200 - sp.BAND - 6, 450] == 110).all() and (out[50, 50] == 110).all())
 again = np.asarray(sp.tidy(Image.fromarray(out)))
 check("tidy done twice changes nothing more", (again == out).all())
+
+# A part painted again (codex_sheet.part), with a painter that hands the underpainting back in
+# other colours: it is set into the painting inside the rectangle only, in the painting's colours
+import tempfile
+c = sp.codex_sheet
+with tempfile.TemporaryDirectory() as tmp:
+    real = c.ROOT, c.HAND, c.ask
+    c.ROOT, c.HAND = tmp, os.path.join(tmp, "tools", "art", "layout")
+    for d in (c.HAND, os.path.join(tmp, "tools", "art", "raw"), os.path.join(tmp, "refs", "minimap")):
+        os.makedirs(d)
+    Image.fromarray(out).save(os.path.join(c.HAND, "t.png"))
+    rng = np.random.default_rng(1)
+    painted = np.clip(out.astype(np.int16) + rng.integers(-6, 7, out.shape), 0, 255).astype(np.uint8)
+    painted[285:300, 425:440] = k.HIGH                      # a spot of floor on the pillar: what a part is repainted for
+    raw = os.path.join(tmp, "tools", "art", "raw", "t.png")
+    Image.fromarray(painted).save(raw)
+    asked = []
+
+    def fake(prompt, pictures):
+        asked.append(pictures)
+        shown = np.asarray(Image.open(pictures[0]).convert("RGB")).astype(np.int16)
+        return Image.fromarray(np.clip(shown + (14, -9, 11), 0, 255).astype(np.uint8))
+    c.ask = fake
+    try:
+        box = (400, 260, 480, 340)
+        with contextlib.redirect_stdout(io.StringIO()):
+            check("a part is painted", c.part("t", box))
+        got = np.asarray(Image.open(raw).convert("RGB")).astype(np.int16)
+        inside = np.zeros(got.shape[:2], bool)
+        inside[box[1]:box[3], box[0]:box[2]] = True
+        check("the painter is shown the part's layout and the painting now", len(asked) == 1 and len(asked[0]) >= 2)
+        check("nothing outside the part changes", (got[~inside] == painted[~inside]).all())
+        check("the pillar is whole again", np.abs(got[285:300, 425:440] - np.array(k.WALL)).max() < 30)
+        check("the part takes the painting's colours", np.abs(got[270, 440] - painted[270, 300].astype(np.int16)).max() < 14)
+        check("the painting as it was is kept", (np.asarray(Image.open(os.path.join(tmp, "refs", "minimap", "t-before-part.png"))) == painted).all())
+        for wrong in ((400, 260, 410, 340), (-5, 0, 80, 80), (0, 0, sp.W + 1, 80)):
+            try:
+                c.part("t", wrong)
+                check("a part off the sheet or too small is turned away", False)
+            except ValueError:
+                pass
+    finally:
+        c.ROOT, c.HAND, c.ask = real
 
 print("%d painted sheets' definitions and the tidy checked, %d problems" % (sheets, bad))
 sys.exit(1 if bad else 0)

@@ -2,6 +2,7 @@
 for a dungeon the game has no sheet for.
 
     python tools/codex_sheet.py [--dry] [slug ...]      (default: every dungeon below)
+    python tools/codex_sheet.py --part x0,y0,x1,y1 slug (paints only that part of the sheet anew)
 
 For each dungeon it gives Codex the dungeon's minimap (cropped as in
 tools/draw_minimap_sheet.py) for the layout and one of the game's sheets for
@@ -15,6 +16,12 @@ Wailing Caverns' two sheets are painted from a diagram of the cave's ground
 instead (tools/wailing_caverns_levels.py), with several of the game's cave
 sheets for the style and a prompt of their own (GROUND); the painting is
 then slid back onto its layout (register).
+
+--part has Codex paint one rectangle of a sheet again (sheet pixels, as the
+sheet painter shows them) and sets it into the painting kept in
+tools/art/raw/, leaving the rest of the painting as it is; run
+tools/settle_sheet.py afterwards. The painting as it was is kept as
+refs/minimap/<slug>-before-part.png.
 """
 import glob, json, os, subprocess, sys, time
 
@@ -86,6 +93,31 @@ Requirements:
 """
 
 
+# for one part of a sheet painted again (part): the part is given enlarged, with the painting round it
+PART = """Generate one image with your image generation tool. Do not write code.
+
+Image 1 is an enlarged part of a flat-colour underpainting I drew myself for a new, original map sheet of a World of Warcraft dungeon, seen from straight above. The whole place is {what}; this is only a part cut from the middle of my sheet. Its shapes are exact and final. Its colours mean:
+- pale tan: floor you can walk on (a darker tan is lower floor);
+- dark brown: solid rock or wall. The band of dark brown around the floor is the wall of the place; every patch of dark brown standing inside the floor is a pillar or rock of that same wall;
+- thin near-black lines: the edge where floor meets rock, or where floor drops to lower floor;
+- pale grey-blue: water;
+- flat grey: nothing. It is the bare parchment of the page.
+Image 2 is the same part of my own sheet as I have it painted now, enlarged the same. It is given only for its colours, its parchment and the size of its brushwork and grain: its shapes may be wrong, so take every shape from image 1.
+The other images are official dungeon map sheets from the game, shown only for their art style and never to be copied; they are drawn in these conventions: their walls are one soft dark brown band, their pillars flat blobs of that same brown, their floors flat and pale.
+
+Repaint image 1 as this part of the finished sheet, so that it can be set back into the painting image 2 was cut from without showing: the same parchment colour, the same floor, rock and water colours, the same coarse soft grain as image 2. Your work is the surface only: parchment grain over everything, soft hand-painted mottling inside each colour area, slightly soft and irregular hand-drawn edges, and the outer edge of the wall band fading softly into the parchment.
+
+Requirements:
+- Landscape 3:2 image (1536x1024).
+- This is a part cut from a larger painting: paint right up to all four edges. No page border, no frame, no vignette, no darkened or burnt edges, no fading out towards the edges of the image. Shapes that run off the edge of image 1 run off the edge of your painting.
+- Every shape of image 1 stays exactly where it is, at its size: every floor, every dark brown patch, every line, every pool. Do not add, remove, merge, move, mirror or resize anything.
+- Each area keeps its colour family: floor stays pale tan, rock stays dark brown, water stays pale grey-blue, flat grey becomes bare parchment. Never paint water where image 1 has none. Never paint floor over a dark brown patch, however small.
+- Rock is flat: no boulders, no highlights, no cast shadows, no 3D shading. Pillars are simply patches of the wall's brown with a thin dark outline.
+- Floors are flat and clean: no scattered stones, dots, cracks or patches that are not in image 1.
+- No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures.
+"""
+
+
 def classes(ref):
     """The layout reference by kind: (floor, rock, water) masks at the sheet's size."""
     lay = np.asarray(Image.open(ref).convert("RGB")).astype(np.float32)
@@ -128,7 +160,7 @@ def conform(img, ref):
     outside = Image.fromarray(((np.abs(lay - 110).max(axis=2) <= 12) * 255).astype(np.uint8))
     ring = (np.asarray(outside) > 0) & (np.asarray(outside.filter(ImageFilter.MinFilter(7))) == 0)
     gy, gx = np.gradient(np.asarray(img.convert("L")).astype(np.float32))
-    hard = float(np.percentile(np.hypot(gx, gy)[ring], 90))
+    hard = float(np.percentile(np.hypot(gx, gy)[ring], 90)) if ring.any() else 0.0
     print("  off the layout: floor %.1f%%, rock %.1f%%, water %.1f%%; outer edge %.0f (hard above %d)"
           % (*(100 * v for v in share), hard, HARD))
     return fixed, max(share) + (1 if hard > HARD else 0)
@@ -202,25 +234,32 @@ HARD = 22
 TRIES, GOOD = 3, 0.04   # a painting from the ground is done again while this share of some kind is off the layout
 
 
+def ask(prompt, pictures):
+    """What Codex paints when told the prompt and shown the pictures (paths), at the sheet's
+    size, or None."""
+    started = time.time()
+    subprocess.run(["codex", "exec", "--sandbox", "workspace-write", *[a for p in pictures for a in ("-i", p)], "-"],
+                   input=prompt, text=True, cwd=ROOT, shell=(os.name == "nt"), check=True, stdout=subprocess.DEVNULL)
+    made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
+                                 recursive=True) if os.path.getmtime(p) > started]
+    for stray in glob.glob(os.path.join(ROOT, "*.png")):      # (the painter leaves a copy in the project)
+        if os.path.getmtime(stray) > started:
+            os.remove(stray)
+    if not made:
+        print("!! Codex made no image")
+        return None
+    return Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
+
+
 def paint(slug):
     what, styles, ground = about(slug)
     ref = layout(slug)
-    images = [a for s in styles for a in ("-i", os.path.join(ROOT, "refs", s + ".png"))]
+    images = [os.path.join(ROOT, "refs", s + ".png") for s in styles]
     best = None
     for _ in range(TRIES if ground else 1):
-        started = time.time()
-        subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref, *images, "-"],
-                       input=(GROUND if ground else PROMPT).format(what=what),
-                       text=True, cwd=ROOT, shell=(os.name == "nt"), check=True, stdout=subprocess.DEVNULL)
-        made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
-                                     recursive=True) if os.path.getmtime(p) > started]
-        for stray in glob.glob(os.path.join(ROOT, "*.png")):      # (the painter leaves a copy in the project)
-            if os.path.getmtime(stray) > started:
-                os.remove(stray)
-        if not made:
-            print("!!", slug, "Codex made no image")
+        img = ask((GROUND if ground else PROMPT).format(what=what), [ref, *images])
+        if img is None:
             continue
-        img = Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
         if not ground:
             best = (0, img)
             break
@@ -233,10 +272,125 @@ def paint(slug):
         return
     out = os.path.join(ROOT, "tools", "art", slug + ".png")
     best[1].save(out)
+    raw = os.path.join(ROOT, "tools", "art", "raw", slug + ".png")   # (settle_sheet.py works from this one)
+    os.makedirs(os.path.dirname(raw), exist_ok=True)
+    best[1].save(raw)
     print("wrote", out)
+
+
+ZOOM = 2        # a part is painted at most this many times larger than it is on the sheet
+SMALL = 24      # px: the least a part may measure
+FEATHER = 8     # px inside the part's edge over which the new painting takes over from the old
+SLIP = 10       # px a part's painting may be slid to lie on its layout
+
+
+def frame_of(box):
+    """The 3:2 piece of the sheet shown to the painter for a part: the part with room round
+    it, no smaller than the sheet over ZOOM, kept on the sheet."""
+    x0, y0, x1, y1 = box
+    w = min(W, max((x1 - x0) * 1.3, (y1 - y0) * 1.3 * W / H, W / ZOOM))
+    w, h = int(round(w)), int(round(w * H / W))
+    left = int(round(min(max((x0 + x1) / 2 - w / 2, 0), W - w)))
+    top = int(round(min(max((y0 + y1) / 2 - h / 2, 0), H - h)))
+    return left, top, left + w, top + h
+
+
+def slid(patch, lay):
+    """The part's painting moved by a few px to lie on its layout (both arrays, the same size)."""
+    def grey(a):
+        g = a.astype(np.float32).mean(axis=2)
+        return g - g.mean()
+    want, got = grey(lay), grey(patch)
+    corr = np.fft.irfft2(np.fft.rfft2(want) * np.conj(np.fft.rfft2(got)), want.shape)
+    h, w = want.shape
+    dy, dx = np.unravel_index(corr.argmax(), corr.shape)
+    dy, dx = (dy + h // 2) % h - h // 2, (dx + w // 2) % w - w // 2
+    if max(abs(dx), abs(dy)) > SLIP:
+        dx = dy = 0
+    print("  moved by (%d, %d)" % (dx, dy))
+    ys, xs = np.clip(np.arange(h) - dy, 0, h - 1), np.clip(np.arange(w) - dx, 0, w - 1)
+    return patch[ys][:, xs]
+
+
+def toned(patch, old, kinds):
+    """The part's painting with each kind's colour brought to what the painting round it has
+    for that kind, and its grain made as strong (a part painted larger and brought down to
+    size comes out smoother than the sheet). Float arrays; kinds: masks of the same size."""
+    def fine(a):
+        img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        return a - np.asarray(img.filter(ImageFilter.GaussianBlur(2))).astype(np.float32)
+    grain, was = fine(patch), fine(old)
+    shift = np.zeros_like(patch)
+    total = np.zeros(patch.shape[:2], np.float32)
+    more = np.zeros(patch.shape[:2], np.float32)
+    for k in kinds:
+        sure = np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9))) > 0
+        if sure.sum() < 50:
+            continue
+        by = np.median(old[sure], axis=0) - np.median(patch[sure], axis=0)
+        wide = np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255
+        shift += wide[..., None] * by
+        total += wide
+        gain = float(np.clip(was[sure].std() / max(grain[sure].std(), 0.1), 1, 3))     # (away from the edges only)
+        more += (gain - 1) * np.asarray(Image.fromarray((sure * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32) / 255
+    return patch + shift / np.maximum(total, 1e-3)[..., None] + grain * more[..., None]
+
+
+def part(slug, box):
+    """Has the painter paint one rectangle of the sheet again (box: x0, y0, x1, y1 in sheet px)
+    and sets it into the painting in tools/art/raw; nothing outside the rectangle changes."""
+    x0, y0, x1, y1 = box = [int(v) for v in box]
+    if not (0 <= x0 < x1 <= W and 0 <= y0 < y1 <= H and x1 - x0 >= SMALL and y1 - y0 >= SMALL):
+        raise ValueError("the part must lie on the sheet and measure %d px or more each way" % SMALL)
+    raw = os.path.join(ROOT, "tools", "art", "raw", slug + ".png")
+    if not os.path.exists(raw):
+        raise ValueError("there is no painting to set a part into")
+    what, styles, _ = about(slug)
+    ref = layout(slug)
+    lay = Image.open(ref).convert("RGB")
+    was = Image.open(raw).convert("RGB").resize((W, H), Image.LANCZOS)
+    old = np.asarray(was).astype(np.float32)
+    frame = left, top, right, bottom = frame_of(box)
+    size = (right - left, bottom - top)
+    shown = [os.path.join(ROOT, "refs", "minimap", slug + "-part-%s.png" % n) for n in ("layout", "now")]
+    lay.crop(frame).resize((W, H), Image.NEAREST).save(shown[0])
+    was.crop(frame).resize((W, H), Image.LANCZOS).save(shown[1])
+    inner = Image.new("L", (W, H), 0)
+    inner.paste(255, (x0 + FEATHER, y0 + FEATHER, x1 - FEATHER, y1 - FEATHER))
+    m = np.asarray(inner.filter(ImageFilter.GaussianBlur(FEATHER / 3))).astype(np.float32)[..., None] / 255
+    m[:y0], m[y1:], m[:, :x0], m[:, x1:] = 0, 0, 0, 0
+    floor, rock, water = (k[top:bottom, left:right] for k in classes(ref))
+    kinds = (floor, rock, water, ~(floor | rock | water))
+    best = None
+    for _ in range(TRIES):
+        img = ask(PART.format(what=what), shown + [os.path.join(ROOT, "refs", s + ".png") for s in styles[:3]])   # (the painter takes five pictures at most)
+        if img is None:
+            continue
+        patch = slid(np.asarray(img.resize(size, Image.LANCZOS)), np.asarray(lay.crop(frame)))
+        patch = toned(patch.astype(np.float32), old[top:bottom, left:right], kinds)
+        whole = old.copy()
+        whole[top:bottom, left:right] = patch
+        whole = Image.fromarray(np.clip(old * (1 - m) + whole * m, 0, 255).astype(np.uint8))
+        fixed, _ = conform(whole, ref)      # (judged and mended on the whole sheet, kept only in the part)
+        wrong = (np.abs(np.asarray(fixed).astype(np.int16) - np.asarray(whole).astype(np.int16)).max(axis=2) > 6)[y0:y1, x0:x1]
+        off = float(wrong.mean())
+        print("  in the part: %.1f%% off its layout" % (100 * off))
+        out = np.where(m > 0, old * (1 - m) + np.asarray(fixed).astype(np.float32) * m, old)
+        if best is None or off < best[0]:
+            best = (off, Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)))
+        if off <= GOOD:
+            break
+    if best is None:
+        return False
+    was.save(os.path.join(ROOT, "refs", "minimap", slug + "-before-part.png"))
+    best[1].save(raw)
+    print("painted the part (%d, %d)-(%d, %d) into" % (x0, y0, x1, y1), raw)
+    return True
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--dry"]
+    if args[:1] == ["--part"]:
+        sys.exit(0 if part(args[2], args[1].split(",")) else 1)
     for slug in args or ABOUT:
         print(layout(slug)) if "--dry" in sys.argv else paint(slug)
