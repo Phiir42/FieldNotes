@@ -238,34 +238,57 @@ def keep_marks(slug, bosses, portal):
 
 
 def kinds_of(img):
-    """(floor, rock, water) masks of an underpainting, by its colours."""
-    a = np.asarray(img).astype(np.float32)
+    """(floor, rock, water) masks of an underpainting, by its colours: each pixel is of the
+    kind whose colour it is nearest. A pixel a brush or the browser blended between two kinds
+    (the soft outside of the wall, between rock and the empty page) is so one or the other,
+    and never floor, which it was when floor was "whatever is no other kind"."""
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
 
-    def near(colour, by):
-        return np.sqrt(((a - np.array(colour, np.float32)) ** 2).sum(axis=2)) < by
-    inside = np.abs(a - 110).max(axis=2) > 12
-    rock = inside & (near(levels.WALL, 45) | near(levels.LINE, 45))
-    water = inside & ~rock & near(levels.WATER, 28)
-    return inside & ~rock & ~water, rock, water
+    def far(c, d=None):
+        """How far each pixel is from a colour, or from the line between two."""
+        c = np.array(c, np.float32)
+        if d is None:
+            return np.sqrt(((a - c) ** 2).sum(axis=2))
+        d = np.array(d, np.float32) - c
+        t = np.clip(((a - c) * d).sum(axis=2) / (d * d).sum(), 0, 1)
+        return np.sqrt(((a - c - t[..., None] * d) ** 2).sum(axis=2))
+    kind = np.argmin([far(levels.LOW, levels.HIGH), far(levels.WALL, levels.LINE), far(levels.WATER), far(GREY)], axis=0)
+    return kind == 0, kind == 1, kind == 2
+
+
+def grown(mask, r):
+    """A mask grown by r px all round, evenly (a disc, not the square a MaxFilter grows by,
+    which left the wall's outside in steps)."""
+    h, w = mask.shape
+    out = np.zeros_like(mask)
+    for dy in range(-r, r + 1):
+        dx = int((r * r - dy * dy) ** 0.5)
+        row = np.zeros((h, w + 2 * dx + 1), np.int32)
+        row[:, dx + 1:dx + 1 + w] = mask
+        run = np.cumsum(row, axis=1)
+        wide = run[:, 2 * dx + 1:] > run[:, :w]                       # any of the 2dx+1 px round each
+        out[max(0, dy):h + min(0, dy)] |= wide[max(0, -dy):h - max(0, dy)]
+    return out
 
 
 def tidy(img):
     """An underpainting with its rock drawn afresh round the ground painted on it: a band of
     wall round floor and water, rock wherever the ground encloses it, and the thin dark line
     where ground meets rock. Rock painted inside the ground (pillars, edge lines) stays."""
+    img = img.convert("RGB")
     floor, rock, water = kinds_of(img)
     ground = floor | water
-
-    def im(a):
-        return Image.fromarray((a * 255).astype(np.uint8))
-    band = np.asarray(im(ground).filter(ImageFilter.MaxFilter(2 * BAND + 1))) > 0
+    band = grown(ground, BAND)
     outside, _ = levels.label(~band)
     rim = np.unique(np.concatenate([outside[0], outside[-1], outside[:, 0], outside[:, -1]]))
     wall = (band | ~np.isin(outside, rim)) & ~ground
     out = np.asarray(img).copy()
     out[~ground] = GREY
+    was = np.asarray(img).astype(np.float32)
+    dark = rock & (((was - np.array(levels.LINE, np.float32)) ** 2).sum(axis=2)
+                   < ((was - np.array(levels.WALL, np.float32)) ** 2).sum(axis=2))
     out[wall] = levels.WALL
-    out[wall & (np.asarray(im(ground).filter(ImageFilter.MaxFilter(3))) > 0)] = levels.LINE
+    out[wall & (dark | grown(ground, 1))] = levels.LINE              # the lines drawn before (a cliff, an edge) stay
     return Image.fromarray(out)
 
 

@@ -74,6 +74,12 @@ check("tidy draws a wall round the ground", rock[200 - 5, 450] and rock[300, 600
 check("tidy leaves the page beyond it empty", (out[200 - sp.BAND - 6, 450] == 110).all() and (out[50, 50] == 110).all())
 again = np.asarray(sp.tidy(Image.fromarray(out)))
 check("tidy done twice changes nothing more", (again == out).all())
+# a layout whose kinds are blended into one another at their edges, as a browser's canvas hands it over
+from PIL import ImageFilter
+soft = np.asarray(sp.tidy(Image.fromarray(out).filter(ImageFilter.GaussianBlur(1))))
+check("tidy takes no blended edge of the wall for floor", (soft[200 - sp.BAND - 6, 450] == 110).all()
+      and (np.abs(soft.astype(int) - 110).max(axis=2) > 0).sum() <= (np.abs(out.astype(int) - 110).max(axis=2) > 0).sum() * 1.03)
+check("tidy rounds the wall's corners", (out[200 - sp.BAND + 1, 300 - sp.BAND + 1] == 110).all())
 
 # A part painted again (codex_sheet.part), with a painter that hands the underpainting back in
 # other colours: it is set into the painting inside the rectangle only, in the painting's colours
