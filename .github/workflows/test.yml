@@ -12,6 +12,7 @@ jobs:
       - run: python tools/test_addon.py
       - run: python tools/test_runs.py
       - run: python tools/test_editor.py
+      - run: python tools/test_painter.py
       # the data checks that need no game art (the others read refs/, which is not in the repository)
       - run: python tools/check_quest_marks.py
       - run: python tools/check_boss_marks.py
