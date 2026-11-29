@@ -139,7 +139,7 @@ names and creatures recorded there are what the missing maps will be built from.
 ## For developers
 
 ```
-FieldNotes/        the addon (Core, Record, Journal, Buttons; Maps and Abilities are generated)
+FieldNotes/        the addon (Core, Notice, Record, Journal, Tooltip, Buttons; Maps, Abilities and Quests are generated)
 tools/             the generators and tests
 tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
 ```
@@ -188,7 +188,10 @@ lists for the bosses and creatures new to Forever, the
 retail dungeon journal tables published by [wago.tools](https://wago.tools),
 and the spell lists tracked by the BigWigs and LittleWigs boss modules.
 
-The addon ships no game art: maps are drawn from tiles already in the game
-client, shown through masks. World of Warcraft and all related names and art
+The classic dungeons' maps are not shipped: they are drawn from tiles already
+in the game client, shown through masks. The sheets the game lacks are painted
+for this addon; of the game's own art they carry only the small skull over
+each boss and the swirl at the way in on Wailing Caverns' two, lifted from the
+game's sheet of that cave. World of Warcraft and all related names and art
 are property of Blizzard Entertainment; this project is not affiliated with or
 endorsed by Blizzard.
