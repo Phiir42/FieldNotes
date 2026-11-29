@@ -28,6 +28,11 @@ FEATHER = 1.5  # px of soft edge
 # Sheets whose pale ground is floor, not paper: everything inside the dungeon's
 # outline is kept, so open ground (marsh, clearings) does not show as holes.
 FILL = {"excavation-site-wetlands"}
+# Sheets whose dungeon is told from its layout, not its colour: a cave's sandy floor
+# is the colour of the paper. The layout reference the painting was made from
+# (refs/minimap/<slug>-layout.png, flat grey around the dungeon) gives the outline,
+# widened by the painted walls and by what the painter moved.
+OUTLINE = {"wailing-caverns": 13}  # px to widen it
 
 
 def fill_holes(on):
@@ -78,6 +83,15 @@ def settle(slug, blank):
     mask = gauss(np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) / 255.0,
                  FEATHER)[..., None]
     mask = np.clip(mask * 1.5, 0, 1)
+    known = None
+    if slug in OUTLINE:
+        lay = np.asarray(Image.open(os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")).convert("RGB")
+                         .resize((m.W, m.H), Image.LANCZOS)).astype(np.int16)
+        on = Image.fromarray(((np.abs(lay - 110).max(axis=2) > 12) * 255).astype(np.uint8))
+        on = on.filter(ImageFilter.MaxFilter(2 * OUTLINE[slug] + 1))
+        known = on.filter(ImageFilter.GaussianBlur(2))
+        mask = (np.asarray(on.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255)[..., None]
+        d = np.where(np.asarray(on) > 127, FAR + 1, 0).astype(np.float32)
     if slug in FILL:
         held = fill_holes(mask[..., 0] > 0.5).astype(np.float32)
         mask = np.maximum(mask, gauss(held, FEATHER)[..., None])
@@ -92,7 +106,7 @@ def settle(slug, blank):
     solid = solid.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(2))
     if slug in FILL:
         solid = Image.fromarray(fill_holes(np.asarray(solid) > 127).astype(np.uint8) * 255)
-    solid.save(os.path.join(ART, slug + "-mask.png"))
+    (known or solid).save(os.path.join(ART, slug + "-mask.png"))
     print("%s: dungeon covers %.0f%% of the sheet" % (slug, 100 * (dungeon > 0).mean()))
 
 

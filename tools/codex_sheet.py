@@ -27,6 +27,9 @@ ABOUT = {
     "ruins-of-lordaeron": ("the ruined walled capital of Lordaeron: streets and courtyards around a domed palace", "zul-farrak-1"),
     "kroldok-stronghold": ("an ogre stronghold of stone towers and walls winding up a hillside", "zul-farrak-1"),
     "the-shapers-terrace": ("a titan garden: plains, tar pits, crystal springs and rocky highlands", "zul-farrak-1"),
+    "wailing-caverns": ("a winding natural cave system with no buildings: a spiral pit in the west, a long river gully through "
+                        "the middle, a pool with an island in the north, a great round cavern with a pond at its centre in the "
+                        "south, and a maze of twisting tunnels with small pools in the east", "wailing-caverns-1"),
     "excavation-site-wetlands": ("a marshy valley between rocky hills: a pond with wooden docks, a winding stream valley, and a dig site with bones and a square excavation", "zul-farrak-1"),
 }
 PROMPT = """Generate one image with your image generation tool. Do not write code.
@@ -45,10 +48,12 @@ Requirements:
 
 def layout(slug):
     src = Image.open(os.path.join(ROOT, "refs", "minimap", slug + ".png")).convert("RGBA")
-    flat = Image.new("RGBA", src.size, (110, 110, 110, 255))
-    flat.alpha_composite(src)
+    left, top, right, bottom = CROPS[slug]
+    flat = Image.new("RGBA", (right - left, bottom - top), (110, 110, 110, 255))  # (a crop may overhang the minimap)
+    flat.alpha_composite(src.crop((max(left, 0), max(top, 0), min(right, src.width), min(bottom, src.height))),
+                         (max(-left, 0), max(-top, 0)))
     path = os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")
-    flat.crop(CROPS[slug]).resize((W, H), Image.LANCZOS).convert("RGB").save(path)
+    flat.resize((W, H), Image.LANCZOS).convert("RGB").save(path)
     return path
 
 

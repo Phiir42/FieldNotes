@@ -18,6 +18,10 @@ image in refs/ (tools/grid.py draws one with a coordinate grid). A floor has:
   art      instead of ref and uimap, for a sheet the game does not have: the
            name of a drawn sheet in tools/art/ (without .png, 1002x668, drawn
            on the same parchment). Its art is shipped with the addon.
+  frame    for a drawn sheet whose place in the world is known (one stitched
+           from the instance's own minimap): the world coordinates of its
+           edges, (x at the bottom, y at the right, x at the top, y at the
+           left), so that spawn points can be placed on it as on the game's
   decor    boxes (left, top, right, bottom) of page decoration that is always
            shown: the title banner and the illustration
   start    seed points of the part visible on arrival (the entrance)
@@ -64,6 +68,13 @@ FEATHER = 3          # px blur on piece edges
 REACH = 150          # px: drawing further than this from every seed is decoration
 ART_TILE = 512       # shipped sheets are cut into tiles of this many sheet px...
 ART_SCALE = 0.5      # ...stored at this fraction of that size
+
+
+def world_frame(floor, inst, bounds):
+    """The stretch of the world a sheet shows, as (x at its bottom edge, y at its right, x at
+    its top, y at its left): the game's own for its sheets (UiMapAssignment), or the floor's
+    "frame" for a sheet painted from a minimap, whose place in the world is known."""
+    return floor.get("frame") or bounds.get((floor.get("world", floor.get("uimap")), inst))
 
 
 def room_at(pieces, x, y):
@@ -315,7 +326,7 @@ def boss_points(dungeon, splits):
         if spot:
             hits = {}
             for f, floor in enumerate(floors):
-                b = bounds.get((floor.get("world", floor.get("uimap")), inst))
+                b = world_frame(floor, inst, bounds)
                 if b:
                     x = (b[3] - spot[1]) / (b[3] - b[1]) * W
                     y = (b[2] - spot[0]) / (b[2] - b[0]) * H
@@ -350,7 +361,7 @@ def boss_points(dungeon, splits):
     for f, floor in enumerate(floors):
         if not floor.get("hub"):
             continue
-        b = bounds.get((floor.get("world", floor.get("uimap")), inst))
+        b = world_frame(floor, inst, bounds)
         for name in names.get(inst, []):
             if any(mark[0] == name for mark in out[f]) or fixed.get(name, 0) is None:
                 continue
@@ -543,7 +554,7 @@ def creature_rooms(dungeon, splits, per_sheet=False):
         for _, wx, wy, z in pts:
             mine = []
             for f, floor in enumerate(floors):
-                b = bounds.get((floor.get("world", floor.get("uimap")), inst))
+                b = world_frame(floor, inst, bounds)
                 if not b:
                     continue
                 x = round((b[3] - wy) / (b[3] - b[1]) * W)
@@ -672,7 +683,7 @@ def unnamed_rooms(dungeon, splits):
         for _, wx, wy, _z in pts:
             mine = []
             for f, floor in enumerate(floors):
-                b = bounds.get((floor.get("world", floor.get("uimap")), inst))
+                b = world_frame(floor, inst, bounds)
                 if not b:
                     continue
                 x = round((b[3] - wy) / (b[3] - b[1]) * W)
@@ -733,7 +744,7 @@ def quest_places(dungeon, splits):
             near = None  # a point just off the drawing (a ledge, a pool): the sheet whose drawing is closest
             hit = False
             for f, floor in enumerate(floors):
-                b = bounds.get((floor.get("world", floor.get("uimap")), inst))
+                b = world_frame(floor, inst, bounds)
                 if not b:
                     continue
                 x = round((b[3] - wy) / (b[3] - b[1]) * W)
