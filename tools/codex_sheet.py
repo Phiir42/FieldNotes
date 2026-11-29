@@ -118,6 +118,7 @@ Requirements:
 - Every shape of image 1 stays exactly where it is, at its size: every floor, every dark brown patch, every line, every pool. Do not add, remove, merge, move, mirror or resize anything.
 - Each area keeps its colour family: floor stays pale tan, rock stays dark brown, water stays pale grey-blue, flat grey becomes bare parchment. Never paint water where image 1 has none. Never paint floor over a dark brown patch, however small.
 - Rock is flat: no boulders, no highlights, no cast shadows, no 3D shading. Pillars are simply patches of the wall's brown with a thin dark outline.
+- A small rock or pillar keeps the very outline and size it has in image 1: do not round it into a dot and do not make it larger. A thin line or ragged strip of rock stays one continuous stroke of the width it has in image 1: never break it into a row of round beads, and never end it in a blob.
 - Floors are flat and clean: no scattered stones, dots, cracks or patches that are not in image 1.
 - No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures.
 """
