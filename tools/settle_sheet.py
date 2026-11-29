@@ -18,6 +18,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import codex_sheet
 import make_maps as m
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,7 +76,6 @@ def marks(slug, out):
     # the game's sheets wash the floor round each boss in a colour of its own
     layout = os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")
     if os.path.exists(layout):
-        import codex_sheet
         kinds = codex_sheet.classes(layout)
         floor = np.asarray(Image.fromarray(((kinds[0] | kinds[2]) * 255).astype(np.uint8))
                            .filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255
@@ -96,6 +96,27 @@ def marks(slug, out):
         here = out[y - n:y + n + 1, x - n:x + n + 1]
         here[:] = np.clip(here * (1 - a) + here * ratio * a, 0, 255)
     return out
+
+
+FONTS = [r"C:\Windows\Fonts\palab.ttf", r"C:\Windows\Fonts\georgiab.ttf"]
+INK, GOLD = (38, 24, 8), (240, 208, 122)
+
+
+def labels(slug, out):
+    """The sheet with the names the sheet painter put on it (codex_sheet.extras), written as
+    the game's sheets write theirs: small gold capitals with a dark edge."""
+    wanted = codex_sheet.extras(slug).get("labels") or []
+    if not wanted:
+        return out
+    from PIL import ImageFont
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    draw = ImageDraw.Draw(img)
+    face = next((f for f in FONTS if os.path.exists(f)), None)
+    for label in wanted:
+        font = ImageFont.truetype(face, int(label.get("size", 11))) if face else ImageFont.load_default()
+        draw.multiline_text((label["x"], label["y"]), label["text"].upper(), font=font, fill=GOLD, anchor="mm",
+                            align="center", spacing=1, stroke_width=1, stroke_fill=INK)
+    return np.asarray(img).astype(np.float32)
 
 
 def fill_holes(on):
@@ -147,18 +168,19 @@ def settle(slug, blank):
                  FEATHER)[..., None]
     mask = np.clip(mask * 1.5, 0, 1)
     known = None
-    if slug in OUTLINE:
+    outline = OUTLINE.get(slug, -4 if codex_sheet.by_hand(slug) else None)
+    if outline is not None:
         lay = np.asarray(Image.open(os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")).convert("RGB")
                          .resize((m.W, m.H), Image.LANCZOS)).astype(np.int16)
         on = Image.fromarray(((np.abs(lay - 110).max(axis=2) > 12) * 255).astype(np.uint8))
-        if OUTLINE[slug] > 0:
-            on = on.filter(ImageFilter.MaxFilter(2 * OUTLINE[slug] + 1))
+        if outline > 0:
+            on = on.filter(ImageFilter.MaxFilter(2 * outline + 1))
             known = on.filter(ImageFilter.GaussianBlur(2))
             mask = (np.asarray(on.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255)[..., None]
         else:   # the layout has the wall itself: its outer edge fades into the paper, as on the game's sheets
             known = on.filter(ImageFilter.GaussianBlur(2))
-            inner = on.filter(ImageFilter.MinFilter(2 * -OUTLINE[slug] + 1))
-            mask = (np.asarray(inner.filter(ImageFilter.GaussianBlur(-OUTLINE[slug]))).astype(np.float32) / 255)[..., None]
+            inner = on.filter(ImageFilter.MinFilter(2 * -outline + 1))
+            mask = (np.asarray(inner.filter(ImageFilter.GaussianBlur(-outline))).astype(np.float32) / 255)[..., None]
         d = np.where(np.asarray(on) > 127, FAR + 1, 0).astype(np.float32)
     if slug in FILL:
         held = fill_holes(mask[..., 0] > 0.5).astype(np.float32)
@@ -168,7 +190,7 @@ def settle(slug, blank):
     shifted = np.clip(P + (gauss(B, 60) - local), 0, 255)
     mask = fade(slug, mask)
     out = B * (1 - mask) + shifted * mask
-    out = marks(slug, out)
+    out = labels(slug, marks(slug, out))
     Image.fromarray(out.astype(np.uint8)).save(path)
     # where the dungeon is, for make_maps: the solid parts, closed up so that
     # pale floors between walls belong to it, without the faint drift around

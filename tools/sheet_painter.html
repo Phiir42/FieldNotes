@@ -2,374 +2,765 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sheet painter</title>
+<title>The Cartographer's Desk</title>
 <style>
-  :root { --bg: #1d1a16; --panel: #2a251f; --line: #4a4136; --text: #e8dcc6; --dim: #a8997f; --gold: #d8b24a; }
+  :root {
+    --paper: #f6edd8; --paper2: #efe2c6; --edge: #d9c7a0; --ink: #3b2a17; --soft: #7a6547;
+    --teal: #2f7f7a; --teal2: #dcefe9; --gold: #c9972b; --seal: #a8402f; --desk: #2e241b;
+  }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", sans-serif; }
-  body { display: grid; grid-template-columns: 290px 1fr; }
-  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 10px 12px; overflow-y: auto; }
-  h1 { font-size: 15px; margin: 0 0 8px; color: var(--gold); }
-  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 14px 0 6px; }
-  select, button, input[type=number] { background: #1d1a16; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; font: inherit; }
-  button { cursor: pointer; }
-  button:hover { border-color: var(--gold); }
-  button.on { background: var(--gold); color: #1d1a16; border-color: var(--gold); }
-  button:disabled { opacity: .45; cursor: default; }
-  .row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
-  .layer { display: grid; grid-template-columns: 18px 1fr 80px; gap: 6px; align-items: center; margin: 3px 0; }
-  .layer.none { opacity: .4; }
-  .layer label { cursor: pointer; }
-  .layer.active label { color: var(--gold); font-weight: 600; }
-  input[type=range] { width: 100%; }
-  .swatch { width: 14px; height: 14px; border: 1px solid #000; display: inline-block; vertical-align: -2px; margin-right: 5px; }
-  .kind { display: block; width: 100%; text-align: left; margin: 2px 0; }
-  #log { white-space: pre-wrap; color: var(--dim); font: 11px/1.35 Consolas, monospace; margin-top: 8px; max-height: 200px; overflow-y: auto; }
-  #stage { position: relative; overflow: hidden; }
-  canvas { position: absolute; left: 0; top: 0; }
-  #view { cursor: crosshair; }
-  #hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: #1d1a16cc; padding: 3px 8px; border-radius: 4px; pointer-events: none; }
-  .note { color: var(--dim); font-size: 12px; margin: 4px 0; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: 54px 1fr 26px; grid-template-columns: 58px 1fr 318px;
+         background: var(--paper); color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  header { grid-column: 1 / 4; display: flex; align-items: center; gap: 14px; padding: 0 14px;
+           background: linear-gradient(#fbf4e3, #f1e5ca); border-bottom: 2px solid var(--edge); }
+  .brand { display: flex; align-items: center; gap: 9px; font: 600 17px Georgia, "Palatino Linotype", serif; letter-spacing: .01em; white-space: nowrap; }
+  .brand svg { width: 30px; height: 30px; }
+  select, button, input, textarea { font: inherit; color: var(--ink); }
+  select, input[type=number], input[type=text], textarea { background: #fffaf0; border: 1.5px solid var(--edge); border-radius: 7px; padding: 4px 8px; }
+  button { background: #fffaf0; border: 1.5px solid var(--edge); border-radius: 8px; padding: 5px 11px; cursor: pointer; transition: transform .05s, background .15s, border-color .15s; }
+  button:hover { border-color: var(--teal); background: var(--teal2); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: default; border-color: var(--edge); background: #fffaf0; }
+  button.main { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+  button.main:hover { background: #276d68; }
+  button.warn:hover { border-color: var(--seal); background: #f6ddd6; }
+  #benches { display: flex; gap: 0; margin-left: 6px; }
+  #benches button { border-radius: 0; border-left-width: 0; padding: 6px 15px 6px 12px; display: flex; align-items: center; gap: 7px; }
+  #benches button:first-child { border-radius: 9px 0 0 9px; border-left-width: 1.5px; }
+  #benches button:last-child { border-radius: 0 9px 9px 0; }
+  #benches button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  #benches .n { width: 19px; height: 19px; border-radius: 50%; background: var(--gold); color: #fff; font: 700 11px/19px Georgia, serif; text-align: center; }
+  .grow { flex: 1; }
+  #unsaved { color: var(--seal); font-size: 12px; }
+  #rail { background: var(--paper2); border-right: 2px solid var(--edge); padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; align-items: center; overflow-y: auto; }
+  #rail button { width: 42px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 10px; position: relative; }
+  #rail button svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #rail button.on { background: var(--teal); border-color: var(--teal); }
+  #rail button.on svg { stroke: #fff; }
+  #rail button .key { position: absolute; right: 3px; bottom: 1px; font-size: 9px; color: var(--soft); }
+  #rail button.on .key { color: #d6efe9; }
+  #rail hr { width: 30px; border: 0; border-top: 1.5px solid var(--edge); margin: 3px 0; }
+  #stage { position: relative; overflow: hidden; background: var(--desk);
+           background-image: radial-gradient(#3a2e23 1px, transparent 1px); background-size: 18px 18px; }
+  canvas#view { position: absolute; inset: 0; cursor: crosshair; }
+  #toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 7px 16px;
+           border-radius: 20px; box-shadow: 0 4px 14px #0006; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 80%; white-space: pre-wrap; }
+  #toast.show { opacity: .96; }
+  #zoomers { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 5px; }
+  #zoomers button { padding: 3px 10px; background: #fffaf0ee; }
+  aside { background: var(--paper); border-left: 2px solid var(--edge); overflow-y: auto; padding: 4px 12px 18px; }
+  h2 { font: 600 13px Georgia, serif; color: var(--soft); margin: 14px 0 6px; display: flex; align-items: center; gap: 7px; }
+  h2::after { content: ""; flex: 1; border-top: 1.5px dotted var(--edge); }
+  .row { display: flex; gap: 6px; align-items: center; margin: 5px 0; flex-wrap: wrap; }
+  .row.tight { flex-wrap: nowrap; }
+  .row label.t { width: 62px; color: var(--soft); flex: none; }
+  input[type=range] { flex: 1; accent-color: var(--teal); min-width: 60px; }
+  .layer { display: grid; grid-template-columns: 20px 1fr 78px; gap: 6px; align-items: center; padding: 2px 5px; border-radius: 7px; }
+  .layer.none { opacity: .38; }
+  .layer.can label { cursor: pointer; }
+  .layer.active { background: var(--teal2); outline: 1.5px solid var(--teal); }
+  .layer.active label { font-weight: 600; }
+  .layer input[type=checkbox] { accent-color: var(--teal); width: 15px; height: 15px; }
+  .dot { color: var(--seal); }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .kinds button { text-align: left; padding: 4px 7px; display: flex; align-items: center; gap: 6px; }
+  .kinds button.on { border-color: var(--teal); background: var(--teal2); font-weight: 600; }
+  .swatch { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #0005; flex: none; }
+  .note { color: var(--soft); font-size: 12px; margin: 5px 0; }
+  .card { background: #fffaf0; border: 1.5px solid var(--edge); border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .card b { font-family: Georgia, serif; }
+  #log { white-space: pre-wrap; color: var(--soft); font: 11px/1.4 Consolas, monospace; max-height: 170px; overflow-y: auto; }
+  footer { grid-column: 1 / 4; display: flex; gap: 18px; align-items: center; padding: 0 12px; background: var(--ink); color: #e9dcc0; font-size: 12px; }
+  footer span b { color: #fff; font-weight: 600; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { background: var(--teal2); border: 1.5px solid var(--teal); border-radius: 12px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
+  .chip:hover { background: #f6ddd6; border-color: var(--seal); text-decoration: line-through; }
+  dialog { border: 2px solid var(--edge); border-radius: 14px; background: var(--paper); color: var(--ink); max-width: 640px; padding: 20px 24px; box-shadow: 0 10px 40px #0008; }
+  dialog::backdrop { background: #2e241bb0; }
+  dialog h1 { font: 600 20px Georgia, serif; margin: 0 0 6px; }
+  dialog ol { padding-left: 20px; } dialog li { margin: 5px 0; }
+  kbd { background: #fffaf0; border: 1.5px solid var(--edge); border-bottom-width: 3px; border-radius: 5px; padding: 0 5px; font: 12px Consolas, monospace; }
+  table.keys { border-collapse: collapse; margin-top: 6px; } table.keys td { padding: 2px 14px 2px 0; vertical-align: top; }
+  .hide { display: none !important; }
 </style>
 </head>
 <body>
-<aside>
-  <h1>Sheet painter</h1>
-  <div class="row"><select id="sheet"></select></div>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#fffaf0" stroke="#3b2a17" stroke-width="1.6"/><path d="M16 4 L19 16 L16 28 L13 16 Z" fill="#a8402f"/><path d="M4 16 L16 13 L28 16 L16 19 Z" fill="#2f7f7a"/><circle cx="16" cy="16" r="2" fill="#c9972b"/></svg>
+    The Cartographer's Desk
+  </div>
+  <select id="sheet" title="The sheet on the desk"></select>
+  <div id="benches"></div>
+  <div class="grow"></div>
+  <span id="unsaved"></span>
+  <button id="save" class="main" title="Save everything changed (Ctrl+S)">Save</button>
+  <button id="help" title="How the desk works">?</button>
+</header>
 
-  <h2>Layers</h2>
-  <div id="layers"></div>
-  <p class="note">Click a name to paint on it (underpainting or painting). The box shows it; the slider fades it.</p>
+<nav id="rail"></nav>
 
-  <h2>Tool</h2>
-  <div class="row" id="tools"></div>
-  <div class="row" style="flex-wrap:nowrap">Size <input id="size" type="range" min="1" max="60" value="8" style="flex:1"><span id="sizeN" style="width:2em;text-align:right">8</span></div>
-  <div id="kinds"></div>
-  <div class="row" id="colourRow">Colour <span class="swatch" id="colour"></span><span class="note">pick with the picker, or Alt+click</span></div>
-  <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div>
-
-  <h2>Underpainting</h2>
-  <div class="row"><button id="keepLayout">Save</button><button id="forget">Back to the game's</button></div>
-  <div class="row"><button id="repaint">Repaint with Codex</button></div>
-  <h2>Painting</h2>
-  <div class="row"><button id="keepPainting">Save</button><button id="finish">Finish (parchment and marks)</button></div>
-  <div class="row"><button id="build">Build and install</button></div>
-  <div id="log"></div>
-</aside>
 <div id="stage">
   <canvas id="view"></canvas>
-  <div id="hint"></div>
+  <div id="toast"></div>
+  <div id="zoomers">
+    <button id="zoomOut" title="Zoom out">−</button><button id="zoomFit" title="Show the whole sheet (0)">Fit</button><button id="zoom1" title="Actual size (1:1)">1:1</button><button id="zoomIn" title="Zoom in">+</button>
+  </div>
 </div>
+
+<aside>
+  <h2>Layers</h2>
+  <div id="layers"></div>
+  <div class="row"><label><input type="checkbox" id="grid"> Grid</label><span class="note" style="margin:0">Click a name in bold-able rows to paint on it.</span></div>
+
+  <h2 id="toolTitle">Tool</h2>
+  <div id="toolOptions"></div>
+
+  <h2 id="benchTitle">Bench</h2>
+  <div id="bench"></div>
+
+  <h2>Messages</h2>
+  <div id="log"></div>
+</aside>
+
+<footer>
+  <span id="fPos"></span><span id="fWorld"></span><span id="fKind"></span><span class="grow"></span><span id="fTool"></span><span id="fZoom"></span>
+</footer>
+
+<dialog id="helpBox">
+  <h1>Welcome to the desk</h1>
+  <p>A painted sheet is made on four benches. Work left to right, or jump to the one you need.</p>
+  <ol>
+    <li><b>Trace.</b> Look at what the game knows: its minimap, the ground by height, where creatures stand. Drop a screenshot on the page to trace from it.</li>
+    <li><b>Underpaint.</b> Say what is floor, rock and water. Paint only the ground if you like and press <i>Tidy the wall</i>: the desk draws the wall round it.</li>
+    <li><b>Paint.</b> <i>Repaint with Codex</i> turns the underpainting into a painting. <i>Check</i> shows where it wandered; <i>Put right</i> mends it. Touch up the rest by hand.</li>
+    <li><b>Finish.</b> Drag the skulls and the way in, write names, then <i>Finish the sheet</i> and <i>Build and install</i>.</li>
+  </ol>
+  <table class="keys">
+    <tr><td><kbd>B</kbd> brush</td><td><kbd>E</kbd> eraser</td><td><kbd>G</kbd> fill</td><td><kbd>L</kbd> line</td></tr>
+    <tr><td><kbd>P</kbd> shape</td><td><kbd>I</kbd> picker</td><td><kbd>S</kbd> clone</td><td><kbd>O</kbd> soften</td></tr>
+    <tr><td><kbd>M</kbd> marks</td><td><kbd>V</kbd> move reference</td><td><kbd>H</kbd> hand</td><td><kbd>[</kbd> <kbd>]</kbd> size</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> save</td><td><kbd>1</kbd>–<kbd>4</kbd> benches</td></tr>
+    <tr><td colspan="4">Wheel zooms. Right-drag or <kbd>Space</kbd>+drag moves the sheet. <kbd>Alt</kbd>+click picks. <kbd>Shift</kbd>+click draws a straight line from the last point. <kbd>0</kbd> shows the whole sheet.</td></tr>
+  </table>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="main" id="helpClose">To the desk</button></div>
+</dialog>
+
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ICON = {
+  brush: '<path d="M4 20c2 0 4-1 4-3 0-1.5 1-3 3-3M10 13l8-9 2 2-9 8"/>',
+  erase: '<path d="M4 16l8-9 7 6-6 7H8z"/><path d="M9 20h11"/>',
+  fill: '<path d="M5 12l7-7 6 6-7 7z"/><path d="M19 15c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z"/>',
+  line: '<path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.5"/><circle cx="20" cy="4" r="1.5"/>',
+  shape: '<path d="M4 15l3-9 8-2 5 7-4 9-8 1z"/>',
+  pick: '<path d="M14 6l4 4M5 19l1-4 8-8 3 3-8 8z"/>',
+  clone: '<circle cx="12" cy="7" r="3"/><path d="M12 10v4M6 14h12v3H6zM5 20h14"/>',
+  soften: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+  marks: '<circle cx="12" cy="10" r="5"/><path d="M9 20h6M10 15v5M14 15v5M10 9h.01M14 9h.01"/>',
+  move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+  pan: '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v8c0 3-2 6-5 6s-4-1-6-4l-2-3a1.5 1.5 0 0 1 2.500-1.500L8 14"/>',
+};
+const TOOLS = [
+  { id: "brush", key: "B", name: "Brush", on: ["layout", "painting"], tip: "Drag to paint. Shift+click: a straight line from the last point." },
+  { id: "erase", key: "E", name: "Eraser", on: ["layout", "painting"], tip: "Underpainting: paints nothing. Painting: brings back what was loaded." },
+  { id: "fill", key: "G", name: "Fill", on: ["layout"], tip: "Click an area to fill it with the chosen kind." },
+  { id: "line", key: "L", name: "Line", on: ["layout", "painting"], tip: "Drag a straight line." },
+  { id: "shape", key: "P", name: "Shape", on: ["layout"], tip: "Draw an outline freehand; it is filled when you let go." },
+  { id: "pick", key: "I", name: "Picker", on: ["layout", "painting"], tip: "Click to take the kind or colour under the cursor." },
+  null,
+  { id: "clone", key: "S", name: "Clone stamp", on: ["painting"], tip: "Alt+click where to copy from, then paint that elsewhere." },
+  { id: "soften", key: "O", name: "Soften", on: ["painting"], tip: "Drag to blur hard edges and blend." },
+  null,
+  { id: "marks", key: "M", name: "Marks and names", on: null, tip: "Drag skulls, the way in and names. Double-click a name to change it." },
+  { id: "move", key: "V", name: "Move reference", on: null, tip: "Drag your reference picture into place; wheel over it to size it." },
+  { id: "pan", key: "H", name: "Hand", on: null, tip: "Drag to move the sheet." },
+];
 const LAYERS = [
+  { id: "reference", name: "Your reference", show: true, fade: 0.6 },
   { id: "minimap", name: "Minimap", show: false, fade: 1 },
   { id: "heights", name: "Heights", show: false, fade: 1 },
   { id: "layout", name: "Underpainting", show: true, fade: 1, paint: true },
   { id: "painting", name: "Painting", show: false, fade: 1, paint: true },
-  { id: "finished", name: "Finished", show: false, fade: 1 },
+  { id: "finished", name: "Finished sheet", show: false, fade: 1 },
+  { id: "diff", name: "Where it is off", show: true, fade: 0.8 },
   { id: "spawns", name: "Spawn points", show: false, fade: 1, drawn: true },
-  { id: "marks", name: "Bosses and way in", show: true, fade: 1, drawn: true },
+  { id: "marks", name: "Marks and names", show: true, fade: 1, drawn: true },
 ];
-const TOOLS = [["brush", "Brush"], ["erase", "Eraser"], ["pick", "Picker"], ["clone", "Clone"], ["pan", "Hand"]];
-const state = { slug: null, info: null, active: "layout", tool: "brush", size: 8, kind: null, colour: [200, 180, 124],
-                scale: 1, ox: 0, oy: 0, undo: [], redo: [], dirty: {}, cloneFrom: null, cloneOff: null, mouse: null };
+const BENCHES = [
+  { id: "trace", name: "Trace", show: { minimap: 1, heights: 0, layout: 0.45, spawns: 1, marks: 1 }, active: "layout", tool: "brush" },
+  { id: "underpaint", name: "Underpaint", show: { layout: 1, marks: 0.6 }, active: "layout", tool: "brush" },
+  { id: "paint", name: "Paint", show: { painting: 1, diff: 0.8 }, active: "painting", tool: "brush" },
+  { id: "finish", name: "Finish", show: { finished: 1, marks: 1 }, active: "painting", tool: "marks" },
+];
+const S = { slug: null, info: null, bench: "underpaint", active: "layout", tool: "brush", size: 10, opacity: 1, softness: 0.5, kind: "floor, high",
+            colour: [200, 180, 124], scale: 1, ox: 0, oy: 0, undo: [], redo: [], dirty: {}, cloneFrom: null, cloneOff: null, mouse: null,
+            bosses: [], portal: null, labels: [], picked: null, ref: { x: 0, y: 0, k: 1 }, grid: false, busy: false, preview: null };
 const view = $("view"), ctx = view.getContext("2d");
+const layer = id => LAYERS.find(l => l.id === id);
+const rgb = c => "rgb(" + c.join(",") + ")";
+const active = () => layer(S.active);
+let toastTimer = null;
 
-function layer(id) { return LAYERS.find(l => l.id === id); }
-function say(text) { $("log").textContent = text; }
-function rgb(c) { return "rgb(" + c.join(",") + ")"; }
-
+function say(text, loud = true) {
+  $("log").textContent = text + "\n" + $("log").textContent.split("\n").slice(0, 40).join("\n");
+  if (!loud) return;
+  $("toast").textContent = text.split("\n")[0]; $("toast").classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3200);
+}
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
   return r.json();
 }
-
-function loadPicture(l) {
-  return new Promise(done => {
-    const img = new Image();
-    img.onload = () => {
-      l.canvas = document.createElement("canvas");
-      l.canvas.width = state.info.width; l.canvas.height = state.info.height;
-      l.canvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
-      done();
-    };
-    img.onerror = () => { l.canvas = null; done(); };
-    img.src = "/img?slug=" + state.slug + "&layer=" + l.id + "&t=" + Date.now();
-  });
+function blank(colour) {
+  const c = el("canvas", { width: S.info.width, height: S.info.height }), x = c.getContext("2d", { willReadFrequently: true });
+  if (colour) { x.fillStyle = rgb(colour); x.fillRect(0, 0, c.width, c.height); }
+  return c;
+}
+function fromImage(img, colour) { const c = blank(colour); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c; }
+function loadImage(src) { return new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; }); }
+async function loadLayer(id) {
+  const l = layer(id), img = await loadImage("/img?slug=" + S.slug + "&layer=" + id + "&t=" + Date.now());
+  l.canvas = img ? fromImage(img) : null; l.first = null;
 }
 
-async function open(slug) {
-  state.slug = slug;
-  state.info = await api("/api/sheet?slug=" + slug);
-  await Promise.all(LAYERS.filter(l => !l.drawn).map(loadPicture));
-  state.undo = []; state.redo = []; state.dirty = {};
-  if (!layer(state.active).canvas) state.active = "layout";
-  buildPanel();
+async function openSheet(slug) {
+  S.slug = slug;
+  S.info = await api("/api/sheet?slug=" + slug);
+  await Promise.all(["minimap", "heights", "layout", "painting", "finished"].map(loadLayer));
+  layer("diff").canvas = null; layer("reference").canvas = null; layer("reference").img = null;
+  S.fresh = !layer("layout").canvas;
+  if (S.fresh) layer("layout").canvas = blank(S.info.kinds.nothing);
+  if (!layer("painting").canvas && layer("finished").canvas) layer("painting").stand = true;
+  S.undo = []; S.redo = []; S.dirty = {}; S.picked = null;
+  S.bosses = S.info.bosses.map(([name, x, y]) => ({ name, x, y }));
+  S.portal = S.info.portal && { x: S.info.portal[0], y: S.info.portal[1] };
+  S.labels = (S.info.extras.labels || []).map(l => ({ ...l }));
+  setBench(S.fresh ? "trace" : S.bench, true);
   fit();
-  say(state.info.hand ? "The underpainting is the one saved by hand." : "The underpainting is the one drawn from the game's files.");
+  say(S.fresh ? "This sheet has no underpainting yet: you start from an empty page. Trace over the minimap."
+      : S.info.hand ? "The underpainting is the one saved by hand." : "The underpainting is the one drawn from the game's files.");
 }
 
-function buildPanel() {
+// ---------- panels ----------
+function setBench(id, quiet) {
+  const b = BENCHES.find(x => x.id === id); S.bench = id;
+  for (const l of LAYERS) if (l.id !== "reference") { l.show = l.id in b.show; if (l.show) l.fade = b.show[l.id] || l.fade; }
+  if (id === "trace" && !layer("minimap").canvas && layer("finished").canvas) { layer("finished").show = true; layer("finished").fade = 0.6; }
+  if (id === "paint" && !layer("painting").canvas) { layer("finished").show = true; layer("finished").fade = 1; }
+  S.active = layer(b.active).canvas ? b.active : "layout";
+  S.tool = b.tool; if (!toolFits(S.tool)) S.tool = "pan";
+  panels(); draw();
+}
+function toolFits(id) { const t = TOOLS.find(t => t && t.id === id); return !t.on || t.on.includes(S.active); }
+function setTool(id) {
+  const t = TOOLS.find(t => t && t.id === id);
+  if (t.on && !t.on.includes(S.active)) {
+    const want = t.on[0];
+    if (!layer(want).canvas) return say("That tool works on the " + layer(want).name.toLowerCase() + ", and this sheet has none yet.");
+    S.active = want; layer(want).show = true;
+  }
+  S.tool = id; panels(); draw();
+}
+function panels() {
+  // benches
+  const bs = $("benches"); bs.textContent = "";
+  BENCHES.forEach((b, i) => bs.append(el("button", { className: S.bench === b.id ? "on" : "", onclick: () => setBench(b.id), title: "Bench " + (i + 1) },
+    el("span", { className: "n", textContent: i + 1 }), b.name)));
+  // tool rail
+  const rail = $("rail"); rail.textContent = "";
+  for (const t of TOOLS) {
+    if (!t) { rail.append(el("hr")); continue; }
+    const b = el("button", { className: S.tool === t.id ? "on" : "", title: t.name + " (" + t.key + ") — " + t.tip, onclick: () => setTool(t.id) });
+    b.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[t.id] + '</svg><span class="key">' + t.key + "</span>";
+    rail.append(b);
+  }
+  // layers
   const box = $("layers"); box.textContent = "";
-  for (const l of LAYERS) {
-    const row = document.createElement("div");
+  for (const l of [...LAYERS].reverse()) {
     const there = l.drawn || l.canvas;
-    row.className = "layer" + (there ? "" : " none") + (l.id === state.active ? " active" : "");
-    const check = document.createElement("input"); check.type = "checkbox"; check.checked = l.show && !!there; check.disabled = !there;
-    check.onchange = () => { l.show = check.checked; draw(); };
-    const name = document.createElement("label"); name.textContent = l.name + (l.paint ? (state.dirty[l.id] ? " *" : "") : "");
-    if (l.paint && there) name.onclick = () => { state.active = l.id; l.show = true; buildPanel(); draw(); };
-    const fade = document.createElement("input"); fade.type = "range"; fade.min = 0; fade.max = 100; fade.value = l.fade * 100;
-    fade.oninput = () => { l.fade = fade.value / 100; draw(); };
+    const row = el("div", { className: "layer" + (there ? "" : " none") + (l.paint && there ? " can" : "") + (l.id === S.active ? " active" : "") });
+    const check = el("input", { type: "checkbox", checked: l.show && !!there, disabled: !there, onchange: () => { l.show = check.checked; draw(); } });
+    const name = el("label", { title: l.paint ? "Click to paint on this layer" : "" }, l.name, S.dirty[l.id] ? el("span", { className: "dot", textContent: " ●" }) : "");
+    if (l.paint && there) name.onclick = () => { S.active = l.id; l.show = true; if (!toolFits(S.tool)) S.tool = "brush"; panels(); draw(); };
+    const fade = el("input", { type: "range", min: 0, max: 100, value: l.fade * 100, title: "How strongly it shows", oninput: () => { l.fade = fade.value / 100; draw(); } });
     row.append(check, name, fade); box.append(row);
   }
-  const tools = $("tools"); tools.textContent = "";
-  for (const [id, name] of TOOLS) {
-    const b = document.createElement("button"); b.textContent = name; b.className = state.tool === id ? "on" : "";
-    b.onclick = () => { state.tool = id; buildPanel(); hint(); };
-    tools.append(b);
-  }
-  const kinds = $("kinds"); kinds.textContent = "";
-  const onLayout = state.active === "layout";
-  $("colourRow").style.display = onLayout ? "none" : "";
-  if (onLayout) {
-    for (const [name, c] of Object.entries(state.info.kinds)) {
-      if (!state.kind) state.kind = name;
-      const b = document.createElement("button"); b.className = "kind" + (state.kind === name ? " on" : "");
-      const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = rgb(c);
-      b.append(sw, name); b.onclick = () => { state.kind = name; state.tool = "brush"; buildPanel(); };
-      kinds.append(b);
-    }
-  }
-  $("colour").style.background = rgb(state.colour);
-  $("keepLayout").disabled = !state.dirty.layout;
-  $("keepPainting").disabled = !state.dirty.painting;
-  hint();
+  toolPanel(); benchPanel();
+  const un = [S.dirty.layout && "underpainting", S.dirty.painting && "painting", S.dirty.marks && "marks and names", S.dirty.notes && "notes"].filter(Boolean);
+  $("unsaved").textContent = un.length ? "Not saved: " + un.join(", ") : "";
+  $("save").disabled = !un.length;
+  const t = TOOLS.find(t => t && t.id === S.tool);
+  $("fTool").innerHTML = "<b>" + t.name + "</b> on " + (t.on ? active().name.toLowerCase() : "the sheet") + " — " + t.tip;
 }
-
-function hint() {
-  const t = { brush: "Drag to paint. Shift+click draws a straight line from the last point.",
-              erase: state.active === "layout" ? "Drag to paint nothing (the page outside the cave)." : "Drag to bring back the painting as it was loaded.",
-              pick: "Click to take the colour or kind under the cursor.",
-              clone: "Alt+click where to copy from, then drag to paint that there (painting only).",
-              pan: "Drag to move the sheet." }[state.tool];
-  $("hint").textContent = t + "  Wheel: zoom. Right-drag or Space+drag: move. Ctrl+Z / Ctrl+Y: undo, redo.";
+function slider(label, min, max, value, step, set, show) {
+  const out = el("span", { textContent: show(value), style: "width:34px;text-align:right" });
+  const r = el("input", { type: "range", min, max, step, value, oninput: () => { set(+r.value); out.textContent = show(+r.value); draw(); } });
+  return el("div", { className: "row tight" }, el("label", { className: "t", textContent: label }), r, out);
 }
+function toolPanel() {
+  const box = $("toolOptions"); box.textContent = "";
+  const t = TOOLS.find(t => t && t.id === S.tool);
+  $("toolTitle").firstChild.textContent = t.name;
+  const paints = ["brush", "erase", "line", "clone", "soften"].includes(S.tool);
+  if (paints) box.append(slider("Size", 1, 80, S.size, 1, v => S.size = v, v => v + " px"));
+  if (S.active === "painting" && ["brush", "line", "clone"].includes(S.tool)) {
+    box.append(slider("Strength", 0.05, 1, S.opacity, 0.05, v => S.opacity = v, v => Math.round(v * 100) + "%"));
+    box.append(slider("Softness", 0, 1, S.softness, 0.05, v => S.softness = v, v => Math.round(v * 100) + "%"));
+  }
+  if (S.active === "layout" && ["brush", "fill", "line", "shape", "pick"].includes(S.tool)) {
+    const kinds = el("div", { className: "kinds" });
+    for (const [name, c] of Object.entries(S.info.kinds))
+      kinds.append(el("button", { className: S.kind === name ? "on" : "", onclick: () => { S.kind = name; panels(); } },
+        el("span", { className: "swatch", style: "background:" + rgb(c) }), name));
+    box.append(kinds);
+    box.append(el("p", { className: "note", textContent: "Rock is one brown for walls, pillars and boulders, as on the game's sheets. An edge line marks a drop or where floor meets rock." }));
+  }
+  if (S.active === "painting" && ["brush", "line", "pick"].includes(S.tool)) {
+    const inp = el("input", { type: "color", value: "#" + S.colour.map(v => v.toString(16).padStart(2, "0")).join(""),
+      oninput: () => { S.colour = [1, 3, 5].map(i => parseInt(inp.value.slice(i, i + 2), 16)); } });
+    box.append(el("div", { className: "row" }, el("label", { className: "t", textContent: "Colour" }), inp, el("span", { className: "note", textContent: "or Alt+click the painting" })));
+  }
+  if (S.tool === "marks") {
+    const p = S.picked;
+    if (p && p.kind === "label") {
+      const l = S.labels[p.i];
+      const text = el("input", { type: "text", value: l.text.replace(/\n/g, "|"), style: "flex:1", title: "Use | for a second line",
+        oninput: () => { l.text = text.value.replace(/\|/g, "\n"); S.dirty.marks = true; draw(); } });
+      box.append(el("div", { className: "row tight" }, el("label", { className: "t", textContent: "Name" }), text));
+      box.append(slider("Size", 7, 24, l.size, 1, v => { l.size = v; S.dirty.marks = true; }, v => v + " px"));
+      box.append(el("div", { className: "row" }, el("button", { className: "warn", textContent: "Take this name off", onclick: () => { S.labels.splice(p.i, 1); S.picked = null; S.dirty.marks = true; panels(); draw(); } })));
+    } else if (p) {
+      box.append(el("p", { className: "note", textContent: (p.kind === "boss" ? S.bosses[p.i].name : "The way in") + ": drag it, or nudge it with the arrow keys." }));
+    } else box.append(el("p", { className: "note", textContent: "Click a skull, the way in or a name to pick it; drag to move it." }));
+  }
+  if (S.tool === "move") {
+    if (!layer("reference").canvas) box.append(el("p", { className: "note", textContent: "No reference yet: add a picture on the Trace bench, or drop one anywhere on the page." }));
+    else box.append(slider("Scale", 0.1, 4, S.ref.k, 0.01, v => { S.ref.k = v; }, v => Math.round(v * 100) + "%"));
+  }
+  box.append(el("div", { className: "row" },
+    el("button", { textContent: "Undo", title: "Ctrl+Z", disabled: !S.undo.length, onclick: () => step(S.undo, S.redo) }),
+    el("button", { textContent: "Redo", title: "Ctrl+Y", disabled: !S.redo.length, onclick: () => step(S.redo, S.undo) })));
+}
+function benchPanel() {
+  const box = $("bench"); box.textContent = "";
+  const b = BENCHES.find(x => x.id === S.bench);
+  $("benchTitle").firstChild.textContent = b.name + " bench";
+  const btn = (text, fn, cls, title) => el("button", { textContent: text, onclick: fn, className: cls || "", title: title || "", disabled: S.busy && cls !== "free" });
+  const row = (...k) => el("div", { className: "row" }, ...k);
+  if (S.bench === "trace") {
+    box.append(el("div", { className: "card" }, el("b", { textContent: "What the game knows. " }),
+      "Turn the layers on and off above. Pink dots are where creatures stand" + (S.info.spawns.length ? " (" + S.info.spawns.length + " here)." : " (none known for this sheet).")));
+    const file = el("input", { type: "file", accept: "image/*", className: "hide", onchange: () => file.files[0] && addReference(file.files[0]) });
+    box.append(file, row(btn("Add a reference picture", () => file.click(), "", "A screenshot or another map to trace from. You can also drop or paste one."),
+      layer("reference").canvas ? btn("Take it away", () => { layer("reference").canvas = null; panels(); draw(); }, "warn") : ""));
+    if (layer("reference").canvas) box.append(row(btn("Fit it to the sheet", () => { const i = layer("reference").img; S.ref = { x: 0, y: 0, k: Math.min(S.info.width / i.width, S.info.height / i.height) }; panels(); draw(); }),
+      btn("Move it", () => setTool("move"))));
+    if (!layer("minimap").canvas) box.append(el("p", { className: "note", textContent: "The game has no minimap stitched for this sheet; the finished sheet is shown to trace from instead." }));
+  }
+  if (S.bench === "underpaint") {
+    box.append(el("div", { className: "card" }, el("b", { textContent: "Floor, rock, water. " }),
+      "Paint the ground; ", el("i", { textContent: "Tidy the wall" }), " draws the wall band, fills enclosed rock and adds the edge lines for you."));
+    box.append(row(btn("Tidy the wall", tidy, "main", "Draw the wall afresh round the floor and water painted here")));
+    box.append(row(btn("Empty the page", () => { snapshot("layout"); const c = layer("layout").canvas.getContext("2d"); c.fillStyle = rgb(S.info.kinds.nothing); c.fillRect(0, 0, S.info.width, S.info.height); touched("layout"); }, "warn", "Start from nothing"),
+      S.info.hand ? btn("Back to the game's", forget, "warn", "Throw away the saved underpainting and use the one drawn from the game's files") : ""));
+    box.append(el("p", { className: "note", textContent: S.fresh ? "New underpainting: once saved, Codex paints this sheet from it." : S.info.hand ? "Saved by hand in tools/art/layout." : "Drawn from the game's files. Saving makes a hand copy that takes its place." }));
+  }
+  if (S.bench === "paint") {
+    box.append(el("div", { className: "card" }, el("b", { textContent: "The painting. " }), "Codex paints the underpainting; the desk checks it and mends what wandered."));
+    box.append(row(btn("Repaint with Codex", repaint, "main", "A new painting from the underpainting: some minutes, up to three tries")));
+    box.append(row(btn("Check", () => check(false), "", "Show in red where the painting is off its underpainting"), btn("Put right", () => check(true), "", "Mend those spots in the painting")));
+    box.append(el("h2", {}, "What Codex is told"));
+    const what = el("textarea", { value: S.info.about.what, title: "A sentence or two describing the place", oninput: () => { S.info.about.what = what.value; S.dirty.notes = true; panels0(); } });
+    box.append(what);
+    const chips = el("div", { className: "chips" });
+    for (const s of S.info.about.styles) chips.append(el("span", { className: "chip", textContent: s, title: "Click to take away", onclick: () => { S.info.about.styles = S.info.about.styles.filter(x => x !== s); S.dirty.notes = true; panels(); } }));
+    const add = el("select", { onchange: () => { if (add.value && !S.info.about.styles.includes(add.value) && S.info.about.styles.length < 5) { S.info.about.styles.push(add.value); S.dirty.notes = true; } panels(); } },
+      el("option", { value: "", textContent: "Add a sheet to paint it like…" }), ...S.info.styles.map(s => el("option", { textContent: s })));
+    box.append(el("p", { className: "note", textContent: "The game's sheets it should look like (up to five):" }), chips, row(add));
+  }
+  if (S.bench === "finish") {
+    box.append(el("div", { className: "card" }, el("b", { textContent: "Marks and names. " }), "Skulls, the way in and names are put on by the desk, never painted, so they are always sharp and where you set them."));
+    box.append(row(btn("Add a name", addLabel, "", "A place name written on the sheet"),
+      S.portal ? btn("Take the way in off", () => { S.portal = null; S.picked = null; S.dirty.marks = true; panels(); draw(); }, "warn")
+               : btn("Add the way in", () => { S.portal = { x: S.info.width / 2, y: S.info.height / 2 }; S.picked = { kind: "portal" }; S.dirty.marks = true; setTool("marks"); }, "", "The swirl where you arrive; the painting fades out there")));
+    if (!S.info.dungeon) box.append(el("p", { className: "note", textContent: "This sheet is in no dungeon's definition yet, so it has no bosses to mark." }));
+    box.append(row(btn("Finish the sheet", finish, "main", "Set the painting on the journal's parchment with its marks and names")));
+    box.append(row(btn("Build and install", build, "", "Rebuild the addon's maps and copy the addon into the game"), btn("Save a picture", exportPicture, "free", "Download what the desk shows as a PNG")));
+  }
+}
+function panels0() { const un = $("unsaved"); un.textContent = "Not saved: notes"; $("save").disabled = false; }
 
+// ---------- view ----------
 function fit() {
   const s = $("stage"); view.width = s.clientWidth; view.height = s.clientHeight;
-  state.scale = Math.min(view.width / state.info.width, view.height / state.info.height) * 0.96;
-  state.ox = (view.width - state.info.width * state.scale) / 2;
-  state.oy = (view.height - state.info.height * state.scale) / 2;
-  draw();
+  S.scale = Math.min(view.width / S.info.width, view.height / S.info.height) * 0.94;
+  S.ox = (view.width - S.info.width * S.scale) / 2; S.oy = (view.height - S.info.height * S.scale) / 2; draw();
 }
-
+function zoomAt(mx, my, k) {
+  k = Math.min(32, Math.max(0.25, S.scale * k)) / S.scale;
+  S.ox = mx - (mx - S.ox) * k; S.oy = my - (my - S.oy) * k; S.scale *= k; draw();
+}
+function labelFont(size) { return "bold " + size + "px 'Palatino Linotype', Palatino, Georgia, serif"; }
 function draw() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#14110e"; ctx.fillRect(0, 0, view.width, view.height);
-  ctx.setTransform(state.scale, 0, 0, state.scale, state.ox, state.oy);
-  ctx.imageSmoothingEnabled = state.scale < 2;
+  if (!S.info) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, view.width, view.height);
+  ctx.setTransform(S.scale, 0, 0, S.scale, S.ox, S.oy);
+  ctx.shadowColor = "#000a"; ctx.shadowBlur = 18; ctx.fillStyle = "#6e6e6e"; ctx.fillRect(0, 0, S.info.width, S.info.height); ctx.shadowBlur = 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S.info.width, S.info.height); ctx.clip();
+  ctx.imageSmoothingEnabled = S.scale < 2.5;
   for (const l of LAYERS) {
     if (!l.show) continue;
     ctx.globalAlpha = l.fade;
-    if (l.canvas) ctx.drawImage(l.canvas, 0, 0);
-    else if (l.id === "spawns") {
-      for (const [name, x, y] of state.info.spawns) {
-        ctx.fillStyle = "#ff3df2"; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill();
-      }
-    } else if (l.id === "marks") {
-      ctx.font = "9px Segoe UI"; ctx.lineWidth = 1.2;
-      for (const [name, x, y] of state.info.marks) {
-        ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
-        ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(x, y, 7.2, 0, 7); ctx.stroke();
-        ctx.fillStyle = "#000"; ctx.fillText(name, x + 10.5, y + 3.5); ctx.fillStyle = "#fff"; ctx.fillText(name, x + 10, y + 3);
-      }
-    }
+    if (l.id === "reference") { if (l.canvas) ctx.drawImage(l.img, S.ref.x, S.ref.y, l.img.width * S.ref.k, l.img.height * S.ref.k); }
+    else if (l.canvas) ctx.drawImage(l.canvas, 0, 0);
+    else if (l.id === "spawns") { ctx.fillStyle = "#ff3df2"; for (const [, x, y] of S.info.spawns) { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 7); ctx.fill(); } }
+    else if (l.id === "marks") drawMarks();
   }
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = "#000"; ctx.lineWidth = 1 / state.scale; ctx.strokeRect(0, 0, state.info.width, state.info.height);
-  if (state.mouse && state.tool !== "pan" && state.tool !== "pick") {
-    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(state.mouse.x, state.mouse.y, state.size / 2, 0, 7); ctx.stroke();
-    ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(state.mouse.x, state.mouse.y, state.size / 2 + 1 / state.scale, 0, 7); ctx.stroke();
+  if (S.grid) {
+    ctx.lineWidth = 1 / S.scale; ctx.font = (10 / Math.max(1, S.scale * 0.6)) + "px Consolas"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#ffffff55";
+    for (let x = 50; x < S.info.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, S.info.height); ctx.stroke(); ctx.fillText(x, x + 2, 10); }
+    for (let y = 50; y < S.info.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.info.width, y); ctx.stroke(); ctx.fillText(y, 2, y - 2); }
   }
-  if (state.tool === "clone" && state.cloneFrom) {
-    const p = state.cloneOff && state.mouse ? { x: state.mouse.x + state.cloneOff.x, y: state.mouse.y + state.cloneOff.y } : state.cloneFrom;
-    ctx.strokeStyle = "#5cf"; ctx.beginPath(); ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5); ctx.stroke();
+  if (S.preview) {
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1 / S.scale, S.preview.width || 1 / S.scale); ctx.setLineDash(S.preview.width ? [] : [4 / S.scale, 3 / S.scale]);
+    ctx.globalAlpha = 0.85; ctx.beginPath(); S.preview.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
+  ctx.restore();
+  const ring = ["brush", "erase", "line", "clone", "soften"].includes(S.tool);
+  if (S.mouse && ring) {
+    ctx.lineWidth = 1 / S.scale;
+    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(S.mouse.x, S.mouse.y, S.size / 2, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(S.mouse.x, S.mouse.y, S.size / 2 + 1 / S.scale, 0, 7); ctx.stroke();
+  }
+  if (S.tool === "clone" && S.cloneFrom) {
+    const p = S.cloneOff && S.mouse ? { x: S.mouse.x + S.cloneOff.x, y: S.mouse.y + S.cloneOff.y } : S.cloneFrom;
+    ctx.strokeStyle = "#5cf"; ctx.lineWidth = 1.5 / S.scale; ctx.beginPath(); ctx.moveTo(p.x - 6, p.y); ctx.lineTo(p.x + 6, p.y); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, p.y + 6); ctx.stroke();
+  }
+  $("fZoom").innerHTML = "<b>" + Math.round(S.scale * 100) + "%</b>";
 }
-
-function at(e) {
-  const r = view.getBoundingClientRect();
-  return { x: (e.clientX - r.left - state.ox) / state.scale, y: (e.clientY - r.top - state.oy) / state.scale };
+function drawMarks() {
+  const sel = (kind, i) => S.picked && S.picked.kind === kind && S.picked.i === i;
+  const tag = (text, x, y) => { ctx.font = "600 9px 'Segoe UI'"; ctx.lineWidth = 2.5; ctx.strokeStyle = "#000c"; ctx.strokeText(text, x, y); ctx.fillStyle = "#fff"; ctx.fillText(text, x, y); };
+  S.bosses.forEach((b, i) => {
+    ctx.lineWidth = sel("boss", i) ? 2.4 : 1.4; ctx.strokeStyle = sel("boss", i) ? "#ffd75a" : "#fff";
+    ctx.beginPath(); ctx.arc(b.x, b.y, 8, 0, 7); ctx.stroke(); ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(b.x, b.y, 9.3, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#fffbe8"; ctx.beginPath(); ctx.arc(b.x, b.y - 1, 3.6, 0, 7); ctx.fill(); ctx.fillRect(b.x - 2.2, b.y + 1.6, 4.4, 2.6);
+    ctx.fillStyle = "#000"; ctx.fillRect(b.x - 2, b.y - 2, 1.4, 1.6); ctx.fillRect(b.x + 0.6, b.y - 2, 1.4, 1.6);
+    tag(b.name, b.x + 12, b.y + 3);
+  });
+  if (S.portal) {
+    const p = S.portal; ctx.strokeStyle = sel("portal") ? "#ffd75a" : "#fff"; ctx.lineWidth = sel("portal") ? 2.4 : 1.4;
+    ctx.beginPath(); for (let a = 0; a < 12; a += 0.2) { const r = 1 + a * 0.75; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.stroke();
+    tag("the way in", p.x + 13, p.y + 3);
+  }
+  S.labels.forEach((l, i) => {
+    ctx.font = labelFont(l.size); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const lines = l.text.toUpperCase().split("\n");
+    lines.forEach((t, j) => { const y = l.y + (j - (lines.length - 1) / 2) * (l.size + 1);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = "#26180a"; ctx.strokeText(t, l.x, y); ctx.fillStyle = "#f0d07a"; ctx.fillText(t, l.x, y); });
+    if (sel("label", i)) { const w = Math.max(...lines.map(t => ctx.measureText(t).width)) + 8, h = lines.length * (l.size + 1) + 6;
+      ctx.lineWidth = 1.2 / S.scale; ctx.strokeStyle = "#ffd75a"; ctx.setLineDash([3, 2]); ctx.strokeRect(l.x - w / 2, l.y - h / 2, w, h); ctx.setLineDash([]); }
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+  });
 }
+function markAt(p) {
+  for (let i = S.labels.length - 1; i >= 0; i--) { const l = S.labels[i], w = l.text.length * l.size * 0.38 + 6, h = l.size * 0.8 + 4;
+    if (Math.abs(p.x - l.x) < w && Math.abs(p.y - l.y) < h) return { kind: "label", i }; }
+  if (S.portal && Math.hypot(p.x - S.portal.x, p.y - S.portal.y) < 11) return { kind: "portal" };
+  for (let i = S.bosses.length - 1; i >= 0; i--) if (Math.hypot(p.x - S.bosses[i].x, p.y - S.bosses[i].y) < 11) return { kind: "boss", i };
+  return null;
+}
+function markOf(k) { return k.kind === "label" ? S.labels[k.i] : k.kind === "boss" ? S.bosses[k.i] : S.portal; }
+function at(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left - S.ox) / S.scale, y: (e.clientY - r.top - S.oy) / S.scale }; }
 
-function snapshot() {
-  const l = layer(state.active), c = l.canvas.getContext("2d");
-  state.undo.push({ id: l.id, data: c.getImageData(0, 0, l.canvas.width, l.canvas.height) });
-  if (state.undo.length > 30) state.undo.shift();
-  state.redo = [];
+// ---------- painting ----------
+function snapshot(id) {
+  const l = layer(id || S.active), c = l.canvas.getContext("2d");
+  S.undo.push({ id: l.id, data: c.getImageData(0, 0, l.canvas.width, l.canvas.height) });
+  if (S.undo.length > 40) S.undo.shift();
+  S.redo = [];
   if (l.id === "painting" && !l.first) l.first = c.getImageData(0, 0, l.canvas.width, l.canvas.height);
 }
-
+function touched(id) { S.dirty[id || S.active] = true; panels(); draw(); }
 function step(from, to) {
-  const which = from.pop();
-  if (!which) return;
+  const which = from.pop(); if (!which) return;
   const l = layer(which.id), c = l.canvas.getContext("2d");
   to.push({ id: l.id, data: c.getImageData(0, 0, l.canvas.width, l.canvas.height) });
-  c.putImageData(which.data, 0, 0);
-  state.dirty[l.id] = true; buildPanel(); draw();
+  c.putImageData(which.data, 0, 0); touched(l.id);
 }
-
-// one dab of the tool at a point of the active layer
+function colourNow() { return S.active === "layout" ? S.info.kinds[S.tool === "erase" ? "nothing" : S.kind] : S.colour; }
 function dab(p) {
-  const l = layer(state.active), c = l.canvas.getContext("2d"), r = state.size / 2;
-  if (state.tool === "clone" || (state.tool === "erase" && l.id === "painting")) {
-    // copy a soft disc: from the clone source, or from the painting as it was loaded
-    const src = state.tool === "clone" ? state.before : l.first;
-    if (!src) return;
-    const off = state.tool === "clone" ? state.cloneOff : { x: 0, y: 0 };
-    const x0 = Math.round(p.x - r), y0 = Math.round(p.y - r), n = Math.max(1, Math.round(state.size));
-    const dst = c.getImageData(x0, y0, n, n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const d = Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) / (n / 2);
-      if (d >= 1) continue;
-      const sx = Math.round(x0 + i + off.x), sy = Math.round(y0 + j + off.y);
-      if (sx < 0 || sy < 0 || sx >= src.width || sy >= src.height) continue;
-      const a = Math.min(1, (1 - d) * 3), s = (sy * src.width + sx) * 4, t = (j * n + i) * 4;
-      for (let k = 0; k < 3; k++) dst.data[t + k] = dst.data[t + k] * (1 - a) + src.data[s + k] * a;
-    }
-    c.putImageData(dst, x0, y0);
+  const l = active(), c = l.canvas.getContext("2d"), r = S.size / 2;
+  const n = Math.max(1, Math.round(S.size)), x0 = Math.round(p.x - r), y0 = Math.round(p.y - r);
+  if (l.id === "layout") {                 // hard-edged: a kind is told by its colour
+    c.fillStyle = rgb(colourNow());
+    for (let j = 0; j < n; j++) { let a = -1, b = -1;
+      for (let i = 0; i < n; i++) if (Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) <= n / 2) { if (a < 0) a = i; b = i; }
+      if (a >= 0) c.fillRect(x0 + a, y0 + j, b - a + 1, 1); }
     return;
   }
-  const colour = l.id === "layout" ? state.info.kinds[state.tool === "erase" ? "nothing" : state.kind] : state.colour;
-  c.fillStyle = rgb(colour);
-  if (l.id === "layout") {            // hard-edged: a kind is told by its colour
-    const n = Math.max(1, Math.round(state.size));
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++)
-      if (Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) <= n / 2) c.fillRect(Math.round(p.x - r) + i, Math.round(p.y - r) + j, 1, 1);
-  } else {
-    c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+  const dst = c.getImageData(x0, y0, n, n), d = dst.data;
+  const src = S.tool === "clone" ? S.before : S.tool === "erase" ? l.first : null;
+  const off = S.tool === "clone" ? S.cloneOff : { x: 0, y: 0 };
+  const blur = S.tool === "soften" ? new Uint8ClampedArray(d) : null;
+  const col = S.colour, hard = 1 - S.softness;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const far = Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) / (n / 2);
+    if (far >= 1) continue;
+    let a = far <= hard ? 1 : (1 - far) / Math.max(0.001, 1 - hard);
+    const t = (j * n + i) * 4;
+    if (S.tool === "soften") {
+      if (i < 1 || j < 1 || i >= n - 1 || j >= n - 1) continue;
+      for (let k = 0; k < 3; k++) { let s = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) s += blur[((j + v) * n + i + u) * 4 + k];
+        d[t + k] = d[t + k] * (1 - a * 0.6) + (s / 9) * a * 0.6; }
+      continue;
+    }
+    a *= S.tool === "erase" ? 1 : S.opacity * (S.tool === "brush" || S.tool === "line" ? 0.5 : 1);
+    if (src) {
+      const sx = Math.round(x0 + i + off.x), sy = Math.round(y0 + j + off.y);
+      if (sx < 0 || sy < 0 || sx >= src.width || sy >= src.height) continue;
+      const s = (sy * src.width + sx) * 4;
+      for (let k = 0; k < 3; k++) d[t + k] = d[t + k] * (1 - a) + src.data[s + k] * a;
+    } else if (S.tool !== "erase") for (let k = 0; k < 3; k++) d[t + k] = d[t + k] * (1 - a) + col[k] * a;
   }
+  c.putImageData(dst, x0, y0);
 }
-
 function stroke(a, b) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, state.size / 4)));
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, S.size / 5)));
   for (let i = 1; i <= n; i++) dab({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n });
 }
-
+function kindIndex(data) {      // each pixel's nearest kind
+  const kinds = Object.values(S.info.kinds), out = new Uint8Array(data.length / 4);
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) { let best = 0, least = 1e9;
+    for (let k = 0; k < kinds.length; k++) { const c = kinds[k], d = Math.abs(c[0] - data[i]) + Math.abs(c[1] - data[i + 1]) + Math.abs(c[2] - data[i + 2]); if (d < least) { least = d; best = k; } }
+    out[p] = best; }
+  return out;
+}
+function fill(p) {
+  const l = layer("layout"), c = l.canvas.getContext("2d"), w = l.canvas.width, h = l.canvas.height;
+  const x = Math.round(p.x), y = Math.round(p.y); if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const img = c.getImageData(0, 0, w, h), kind = kindIndex(img.data), from = kind[y * w + x], col = S.info.kinds[S.kind];
+  if (from === Object.keys(S.info.kinds).indexOf(S.kind)) return say("That is " + S.kind + " already.");
+  const stack = [y * w + x], seen = new Uint8Array(w * h); seen[y * w + x] = 1; let n = 0;
+  while (stack.length) { const q = stack.pop(), qx = q % w, qy = (q - qx) / w; n++;
+    img.data[q * 4] = col[0]; img.data[q * 4 + 1] = col[1]; img.data[q * 4 + 2] = col[2];
+    if (qx > 0 && !seen[q - 1] && kind[q - 1] === from) { seen[q - 1] = 1; stack.push(q - 1); }
+    if (qx < w - 1 && !seen[q + 1] && kind[q + 1] === from) { seen[q + 1] = 1; stack.push(q + 1); }
+    if (qy > 0 && !seen[q - w] && kind[q - w] === from) { seen[q - w] = 1; stack.push(q - w); }
+    if (qy < h - 1 && !seen[q + w] && kind[q + w] === from) { seen[q + w] = 1; stack.push(q + w); } }
+  c.putImageData(img, 0, 0); say("Filled " + n + " px with " + S.kind + ".", false);
+}
 function pick(p) {
-  const l = layer(state.active), d = l.canvas.getContext("2d").getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data;
-  if (l.id === "layout") {
-    let best = null, least = 1e9;
-    for (const [name, c] of Object.entries(state.info.kinds)) {
-      const dist = Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2]);
-      if (dist < least) { least = dist; best = name; }
-    }
-    state.kind = best;
-  } else state.colour = [d[0], d[1], d[2]];
-  state.tool = "brush"; buildPanel();
+  const l = active(), d = l.canvas.getContext("2d").getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data;
+  if (l.id === "layout") S.kind = Object.keys(S.info.kinds)[kindIndex(d)[0]]; else S.colour = [d[0], d[1], d[2]];
+  S.tool = "brush"; panels();
 }
 
+// ---------- pointer and keys ----------
 let drag = null, space = false, last = null;
 view.onpointerdown = e => {
   view.setPointerCapture(e.pointerId);
   const p = at(e);
-  if (e.button === 2 || e.button === 1 || space || state.tool === "pan") { drag = { pan: true, x: e.clientX, y: e.clientY }; return; }
+  if (e.button === 2 || e.button === 1 || space || S.tool === "pan") { drag = { pan: true, x: e.clientX, y: e.clientY }; return; }
   if (e.button !== 0) return;
-  if (state.tool === "pick" || (e.altKey && state.tool !== "clone")) return pick(p);
-  if (state.tool === "clone") {
-    if (state.active !== "painting") return say("The clone stamp works on the painting: click its name in the layers.");
-    if (e.altKey) { state.cloneFrom = p; state.cloneOff = null; draw(); return; }
-    if (!state.cloneFrom) return say("Alt+click where to copy from first.");
-    if (!state.cloneOff) state.cloneOff = { x: state.cloneFrom.x - p.x, y: state.cloneFrom.y - p.y };
+  if (S.tool === "marks") {
+    S.picked = markAt(p); if (S.picked) { const m = markOf(S.picked); drag = { mark: m, dx: m.x - p.x, dy: m.y - p.y }; }
+    panels(); draw(); return;
   }
+  if (S.tool === "move") { if (layer("reference").canvas) drag = { ref: true, x: p.x - S.ref.x, y: p.y - S.ref.y }; return; }
+  if (S.tool === "pick" || (e.altKey && S.tool !== "clone")) return pick(p);
+  if (S.tool === "clone") {
+    if (e.altKey) { S.cloneFrom = p; S.cloneOff = null; draw(); return say("Copying from here. Now paint.", false); }
+    if (!S.cloneFrom) return say("Alt+click where to copy from first.");
+    if (!S.cloneOff) S.cloneOff = { x: S.cloneFrom.x - p.x, y: S.cloneFrom.y - p.y };
+  }
+  if (S.tool === "erase" && S.active === "painting" && !active().first) { snapshot(); S.undo.pop(); }
   snapshot();
-  const c = layer(state.active).canvas;
-  state.before = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+  const c = active().canvas; S.before = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+  if (S.tool === "fill") { fill(p); return touched(); }
+  if (S.tool === "line") { drag = { line: p }; S.preview = { pts: [p, p], width: S.size }; return draw(); }
+  if (S.tool === "shape") { drag = { shape: [p] }; S.preview = { pts: [p] }; return draw(); }
   if (e.shiftKey && last) stroke(last, p); else dab(p);
-  drag = { from: p }; last = p;
-  state.dirty[state.active] = true; buildPanel(); draw();
+  drag = { from: p }; last = p; touched();
 };
 view.onpointermove = e => {
-  const p = at(e); state.mouse = p;
-  if (drag && drag.pan) { state.ox += e.clientX - drag.x; state.oy += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; }
-  else if (drag) { stroke(drag.from, p); drag.from = p; last = p; }
+  const p = at(e); S.mouse = p; status(p);
+  if (!drag) { draw(); return; }
+  if (drag.pan) { S.ox += e.clientX - drag.x; S.oy += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; }
+  else if (drag.mark) { drag.mark.x = Math.round(Math.min(S.info.width - 1, Math.max(0, p.x + drag.dx))); drag.mark.y = Math.round(Math.min(S.info.height - 1, Math.max(0, p.y + drag.dy))); S.dirty.marks = true; }
+  else if (drag.ref) { S.ref.x = p.x - drag.x; S.ref.y = p.y - drag.y; }
+  else if (drag.line) S.preview.pts[1] = p;
+  else if (drag.shape) { drag.shape.push(p); S.preview.pts = drag.shape; }
+  else if (drag.from) { stroke(drag.from, p); drag.from = p; last = p; }
   draw();
 };
-view.onpointerup = () => { drag = null; };
-view.onpointerleave = () => { state.mouse = null; draw(); };
+view.onpointerup = e => {
+  if (drag && drag.line) { const p = at(e); dab(drag.line); stroke(drag.line, p); last = p; S.preview = null; touched(); }
+  if (drag && drag.shape) {
+    S.preview = null;
+    if (drag.shape.length > 2) { const c = layer("layout").canvas.getContext("2d"); c.fillStyle = rgb(colourNow()); c.beginPath();
+      drag.shape.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.closePath(); c.fill(); touched(); }
+    else { step(S.undo, []); }
+  }
+  if (drag && drag.mark) panels();
+  drag = null;
+};
+view.onpointerleave = () => { S.mouse = null; draw(); };
 view.oncontextmenu = e => e.preventDefault();
+view.ondblclick = e => { if (S.tool !== "marks") return; const k = markAt(at(e)); if (k && k.kind === "label") { const t = prompt("The name (use | for a second line):", S.labels[k.i].text.replace(/\n/g, "|")); if (t !== null) { S.labels[k.i].text = t.replace(/\|/g, "\n"); S.dirty.marks = true; panels(); draw(); } } };
 view.onwheel = e => {
   e.preventDefault();
-  const r = view.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  const k = Math.min(24, Math.max(0.3, state.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2))) / state.scale;
-  state.ox = mx - (mx - state.ox) * k; state.oy = my - (my - state.oy) * k; state.scale *= k; draw();
+  const r = view.getBoundingClientRect();
+  if (S.tool === "move" && layer("reference").canvas) { const p = at(e), k = e.deltaY < 0 ? 1.05 : 1 / 1.05;
+    S.ref.x = p.x - (p.x - S.ref.x) * k; S.ref.y = p.y - (p.y - S.ref.y) * k; S.ref.k *= k; panels(); draw(); return; }
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
 };
+function status(p) {
+  const inside = p.x >= 0 && p.y >= 0 && p.x < S.info.width && p.y < S.info.height;
+  $("fPos").innerHTML = inside ? "Sheet <b>" + Math.round(p.x) + ", " + Math.round(p.y) + "</b>" : "";
+  const f = S.info.frame;
+  $("fWorld").innerHTML = inside && f ? "World <b>" + (f[2] - p.y / S.info.height * (f[2] - f[0])).toFixed(0) + ", " + (f[3] - p.x / S.info.width * (f[3] - f[1])).toFixed(0) + "</b>" : "";
+  if (inside && layer("layout").canvas) { const d = layer("layout").canvas.getContext("2d").getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data;
+    $("fKind").innerHTML = "Underpainting: <b>" + Object.keys(S.info.kinds)[kindIndex(d)[0]] + "</b>"; } else $("fKind").textContent = "";
+}
 window.onkeydown = e => {
-  if (e.code === "Space") { space = true; e.preventDefault(); }
-  if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); step(state.undo, state.redo); }
-  if (e.ctrlKey && e.key.toLowerCase() === "y") { e.preventDefault(); step(state.redo, state.undo); }
-  if (e.key === "[") { $("size").value = state.size = Math.max(1, state.size - 2); $("sizeN").textContent = state.size; draw(); }
-  if (e.key === "]") { $("size").value = state.size = Math.min(60, state.size + 2); $("sizeN").textContent = state.size; draw(); }
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName) && document.activeElement.type !== "range" && document.activeElement.type !== "checkbox") return;
+  const k = e.key.toLowerCase();
+  if (e.code === "Space") { space = true; e.preventDefault(); return; }
+  if (e.ctrlKey && k === "z") { e.preventDefault(); return step(S.undo, S.redo); }
+  if (e.ctrlKey && k === "y") { e.preventDefault(); return step(S.redo, S.undo); }
+  if (e.ctrlKey && k === "s") { e.preventDefault(); return saveAll(); }
+  if (e.ctrlKey || e.metaKey) return;
+  if (S.picked && S.tool === "marks" && k.startsWith("arrow")) { e.preventDefault(); const m = markOf(S.picked), n = e.shiftKey ? 5 : 1;
+    m.x += k === "arrowleft" ? -n : k === "arrowright" ? n : 0; m.y += k === "arrowup" ? -n : k === "arrowdown" ? n : 0; S.dirty.marks = true; panels(); draw(); return; }
+  if (S.picked && S.picked.kind === "label" && (k === "delete" || k === "backspace")) { S.labels.splice(S.picked.i, 1); S.picked = null; S.dirty.marks = true; panels(); draw(); return; }
+  if (k === "[" || k === "]") { S.size = Math.min(80, Math.max(1, S.size + (k === "]" ? 2 : -2))); panels(); draw(); return; }
+  if (k === "0") return fit();
+  if ("1234".includes(k) && k) return setBench(BENCHES[+k - 1].id);
+  const t = TOOLS.find(t => t && t.key.toLowerCase() === k); if (t) setTool(t.id);
 };
 window.onkeyup = e => { if (e.code === "Space") space = false; };
-window.onresize = () => { if (state.info) fit(); };
-window.onbeforeunload = e => { if (state.dirty.layout || state.dirty.painting) { e.preventDefault(); e.returnValue = ""; } };
-$("size").oninput = () => { state.size = +$("size").value; $("sizeN").textContent = state.size; };
-$("undo").onclick = () => step(state.undo, state.redo);
-$("redo").onclick = () => step(state.redo, state.undo);
+window.onresize = () => { if (S.info) fit(); };
+window.onbeforeunload = e => { if (Object.values(S.dirty).some(Boolean)) { e.preventDefault(); e.returnValue = ""; } };
+$("grid").onchange = () => { S.grid = $("grid").checked; draw(); };
+$("zoomFit").onclick = fit;
+$("zoom1").onclick = () => zoomAt(view.width / 2, view.height / 2, 1 / S.scale);
+$("zoomIn").onclick = () => zoomAt(view.width / 2, view.height / 2, 1.4);
+$("zoomOut").onclick = () => zoomAt(view.width / 2, view.height / 2, 1 / 1.4);
+$("help").onclick = () => $("helpBox").showModal();
+$("helpClose").onclick = () => { $("helpBox").close(); try { localStorage.setItem("desk-seen", "1"); } catch (e) {} };
 
+// ---------- reference pictures ----------
+async function addReference(file) {
+  const img = await loadImage(URL.createObjectURL(file)); if (!img) return say("That is not a picture the desk can read.");
+  const l = layer("reference"); l.img = img; l.canvas = true; l.show = true;
+  S.ref = { x: 0, y: 0, k: Math.min(S.info.width / img.width, S.info.height / img.height) };
+  say("Reference added. Use Move reference (V) to place it, wheel to size it."); setTool("move");
+}
+window.ondragover = e => e.preventDefault();
+window.ondrop = e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (f) addReference(f); };
+window.onpaste = e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith("image/")); if (f) addReference(f); };
+
+// ---------- the desk's work ----------
 async function keep(id) {
-  const r = await api("/api/keep", { slug: state.slug, layer: id, png: layer(id).canvas.toDataURL("image/png") });
-  if (r.ok) { state.dirty[id] = false; if (id === "layout") state.info.hand = true; buildPanel(); }
-  say(r.message);
-  return r.ok;
+  const r = await api("/api/keep", { slug: S.slug, layer: id, png: layer(id).canvas.toDataURL("image/png") });
+  if (r.ok) { S.dirty[id] = false; if (id === "layout") { S.info.hand = true; S.fresh = false; S.info.about.ground = true; } }
+  say(r.message); return r.ok;
 }
-$("keepLayout").onclick = () => keep("layout");
-$("keepPainting").onclick = () => keep("painting");
-$("forget").onclick = async () => {
+async function saveAll() {
+  let ok = true;
+  if (S.dirty.layout) ok = await keep("layout") && ok;
+  if (S.dirty.painting) ok = await keep("painting") && ok;
+  if (S.dirty.marks || S.dirty.notes) {
+    const r = await api("/api/extras", { slug: S.slug, extras: { labels: S.labels, what: S.info.about.what, styles: S.info.about.styles } });
+    say(r.message); ok = r.ok && ok; if (r.ok) S.dirty.notes = false;
+  }
+  if (S.dirty.marks && S.info.dungeon) {
+    const moved = {}; S.bosses.forEach((b, i) => { const was = S.info.bosses[i]; if (was[1] !== b.x || was[2] !== b.y) moved[b.name] = [b.x, b.y]; });
+    const r = await api("/api/marks", { slug: S.slug, bosses: moved, portal: S.portal && [S.portal.x, S.portal.y] });
+    say(r.message); ok = r.ok && ok;
+    if (r.ok) { S.info.bosses = S.bosses.map(b => [b.name, b.x, b.y]); S.dirty.marks = false; }
+  } else if (S.dirty.marks) S.dirty.marks = false;
+  panels(); return ok;
+}
+$("save").onclick = saveAll;
+async function forget() {
   if (!confirm("Throw away the underpainting saved by hand and go back to the one drawn from the game's files?")) return;
-  const r = await api("/api/forget", { slug: state.slug });
-  await loadPicture(layer("layout")); state.dirty.layout = false; state.info.hand = false; buildPanel(); draw(); say(r.message);
-};
-
-async function watch(after) {
-  const j = await api("/api/job");
-  say((j.running ? j.running + "...\n" : j.ok ? "Done.\n" : "It failed.\n") + j.log.join("\n"));
-  for (const id of ["repaint", "finish", "build"]) $(id).disabled = !!j.running;
-  if (j.running) return setTimeout(() => watch(after), 2000);
-  await Promise.all(["painting", "finished"].map(id => loadPicture(layer(id))));
-  layer("painting").first = null; state.dirty.painting = false;
-  if (j.ok && after) { layer(after).show = true; }
-  buildPanel(); draw();
+  const r = await api("/api/forget", { slug: S.slug }); say(r.message); await openSheet(S.slug);
 }
-$("repaint").onclick = async () => {
-  if (state.dirty.layout && !(await keep("layout"))) return;
-  if (!confirm("Have Codex paint this sheet anew from the underpainting? It takes some minutes and replaces the painting.")) return;
-  const r = await api("/api/repaint", { slug: state.slug }); say(r.message); if (r.ok) watch("finished");
-};
-$("finish").onclick = async () => {
-  if (state.dirty.painting && !(await keep("painting"))) return;
-  const r = await api("/api/finish", { slug: state.slug }); say(r.message); if (r.ok) watch("finished");
-};
-$("build").onclick = async () => {
-  say("Building...");
-  const r = await api("/api/build", { slug: state.slug }); say(r.message);
-};
+async function tidy() {
+  say("Tidying…", false);
+  const r = await api("/api/tidy", { slug: S.slug, png: layer("layout").canvas.toDataURL("image/png") });
+  if (!r.ok) return say(r.message);
+  const img = await loadImage(r.png); snapshot("layout"); layer("layout").canvas.getContext("2d").drawImage(img, 0, 0); touched("layout"); say(r.message);
+}
+async function check(mend) {
+  if (mend && S.dirty.painting && !(await keep("painting"))) return;
+  if (S.dirty.layout && !(await keep("layout"))) return;
+  say(mend ? "Putting it right…" : "Checking…", false);
+  const r = await api("/api/check", { slug: S.slug, mend });
+  if (!r.ok) return say(r.message);
+  const img = await loadImage(r.diff); layer("diff").canvas = fromImage(img); layer("diff").show = !mend;
+  if (mend) await loadLayer("painting");
+  say(r.message + "\n" + (r.spots ? r.spots + " px " + (mend ? "mended." : "off (shown in red).") : "Nothing is off.")); panels(); draw();
+}
+async function watch(done) {
+  const j = await api("/api/job");
+  S.busy = !!j.running;
+  $("log").textContent = (j.running ? j.running + "…\n" : j.ok ? "Done.\n" : "It failed.\n") + j.log.join("\n");
+  if (j.running) { $("toast").textContent = j.running + "… " + (j.log[j.log.length - 1] || ""); $("toast").classList.add("show"); panels(); return setTimeout(() => watch(done), 2500); }
+  $("toast").classList.remove("show");
+  await Promise.all(["painting", "finished"].map(loadLayer)); S.dirty.painting = false;
+  say(j.ok ? done : "It failed: see Messages."); setBench(S.bench);
+}
+async function repaint() {
+  if (!(await saveAll())) return;
+  if (!S.info.hand && !S.info.about.ground) return say("Save an underpainting first: Codex paints from it.");
+  if (!confirm("Have Codex paint this sheet anew from the underpainting?\nIt takes some minutes and replaces the painting.")) return;
+  const r = await api("/api/repaint", { slug: S.slug }); say(r.message); if (r.ok) watch("Repainted. Look it over on the Paint bench.");
+}
+async function finish() {
+  if (!(await saveAll())) return;
+  const r = await api("/api/finish", { slug: S.slug }); say(r.message); if (r.ok) watch("Finished: this is the sheet as the journal will show it.");
+}
+async function build() {
+  if (!(await saveAll())) return;
+  S.busy = true; panels(); say("Building the addon's maps…");
+  const r = await api("/api/build", { slug: S.slug }); S.busy = false; say(r.message); panels();
+}
+function addLabel() {
+  const t = prompt("The name to write on the sheet (use | for a second line):", "");
+  if (!t) return;
+  const c = { x: Math.round((view.width / 2 - S.ox) / S.scale), y: Math.round((view.height / 2 - S.oy) / S.scale) };
+  S.labels.push({ text: t.replace(/\|/g, "\n"), x: c.x, y: c.y, size: 11 }); S.picked = { kind: "label", i: S.labels.length - 1 }; S.dirty.marks = true;
+  layer("marks").show = true; setTool("marks");
+}
+function exportPicture() {
+  const c = blank(S.info.kinds.nothing), x = c.getContext("2d"), keepT = [S.scale, S.ox, S.oy];
+  for (const l of LAYERS) { if (!l.show || l.drawn) continue; x.globalAlpha = l.fade;
+    if (l.id === "reference") { if (l.canvas) x.drawImage(l.img, S.ref.x, S.ref.y, l.img.width * S.ref.k, l.img.height * S.ref.k); } else if (l.canvas) x.drawImage(l.canvas, 0, 0); }
+  el("a", { href: c.toDataURL("image/png"), download: S.slug + ".png" }).click();
+}
 
 (async () => {
   const list = await api("/api/list");
-  for (const s of list.slugs) { const o = document.createElement("option"); o.textContent = s; $("sheet").append(o); }
+  for (const s of list.slugs) $("sheet").append(el("option", { textContent: s }));
   $("sheet").onchange = () => {
-    if ((state.dirty.layout || state.dirty.painting) && !confirm("Leave this sheet without saving?")) { $("sheet").value = state.slug; return; }
-    open($("sheet").value);
+    if (Object.values(S.dirty).some(Boolean) && !confirm("Leave this sheet without saving?")) { $("sheet").value = S.slug; return; }
+    openSheet($("sheet").value);
   };
-  const first = list.slugs.includes(list.first) ? list.first : list.slugs[0];
+  const first = list.slugs.includes(list.first) ? list.first : list.slugs.find(s => s.startsWith("wailing")) || list.slugs[0];
   $("sheet").value = first;
-  if (first) await open(first); else say("No sheet is painted from a layout yet (see tools/codex_sheet.py).");
-  const j = await api("/api/job"); if (j.running) watch("finished");
+  if (first) await openSheet(first); else say("There is no painted sheet yet (see tools/codex_sheet.py).");
+  let seen = false; try { seen = localStorage.getItem("desk-seen"); } catch (e) {}
+  if (!seen) $("helpBox").showModal();
+  const j = await api("/api/job"); if (j.running) watch("Done.");
 })();
 </script>
 </body>

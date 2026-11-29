@@ -16,7 +16,7 @@ instead (tools/wailing_caverns_levels.py), with several of the game's cave
 sheets for the style and a prompt of their own (GROUND); the painting is
 then slid back onto its layout (register).
 """
-import glob, os, subprocess, sys, time
+import glob, json, os, subprocess, sys, time
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -67,8 +67,8 @@ Requirements:
 GROUND = """Generate one image with your image generation tool. Do not write code.
 
 Image 1 is a flat-colour underpainting of a World of Warcraft dungeon map, seen from straight above: {what}. Its shapes are exact and final. Its colours mean:
-- pale tan: cave floor (a darker tan is lower floor);
-- dark brown: solid rock. The band of dark brown around the floor is the cave wall; every patch of dark brown standing inside the floor is a pillar or rock of that same wall;
+- pale tan: floor you can walk on (a darker tan is lower floor);
+- dark brown: solid rock or wall. The band of dark brown around the floor is the wall of the place; every patch of dark brown standing inside the floor is a pillar or rock of that same wall;
 - thin near-black lines: the edge where floor meets rock, or where floor drops to lower floor;
 - pale grey-blue: water;
 - flat grey: nothing. It becomes the bare parchment of the page.
@@ -153,8 +153,32 @@ def layout(slug):
     game's files."""
     path = os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")
     hand = os.path.join(HAND, slug + ".png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     (Image.open(hand).convert("RGB") if os.path.exists(hand) else cropped(slug, slug)).save(path)
     return path
+
+
+def by_hand(slug):
+    return os.path.exists(os.path.join(HAND, slug + ".png"))
+
+
+def extras(slug):
+    """What the sheet painter keeps beside a sheet (tools/art/layout/<slug>.json): "labels"
+    [{"text", "x", "y", "size"}] written on the finished sheet, and "what" and "styles",
+    which say what the place is and which of the game's sheets to paint it like."""
+    path = os.path.join(HAND, slug + ".json")
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+
+
+def about(slug):
+    """(what the place is, the style sheets, whether it is painted from an underpainting).
+    A sheet with a layout made by hand is painted from it as an underpainting, whatever it was
+    painted from before."""
+    what, style = ABOUT.get(slug, ("a dungeon", CAVES))
+    more = extras(slug)
+    ground = not isinstance(style, str) or by_hand(slug)
+    styles = more.get("styles") or ([style] if isinstance(style, str) else style)
+    return more.get("what") or what, styles, ground
 
 
 def register(img, ref):
@@ -179,15 +203,14 @@ TRIES, GOOD = 3, 0.04   # a painting from the ground is done again while this sh
 
 
 def paint(slug):
-    what, style = ABOUT[slug]
+    what, styles, ground = about(slug)
     ref = layout(slug)
-    styles = [style] if isinstance(style, str) else style
     images = [a for s in styles for a in ("-i", os.path.join(ROOT, "refs", s + ".png"))]
     best = None
-    for _ in range(1 if isinstance(style, str) else TRIES):
+    for _ in range(TRIES if ground else 1):
         started = time.time()
         subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref, *images, "-"],
-                       input=(PROMPT if isinstance(style, str) else GROUND).format(what=what),
+                       input=(GROUND if ground else PROMPT).format(what=what),
                        text=True, cwd=ROOT, shell=(os.name == "nt"), check=True, stdout=subprocess.DEVNULL)
         made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
                                      recursive=True) if os.path.getmtime(p) > started]
@@ -198,7 +221,7 @@ def paint(slug):
             print("!!", slug, "Codex made no image")
             continue
         img = Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
-        if isinstance(style, str):
+        if not ground:
             best = (0, img)
             break
         img, off = conform(register(img, ref), ref)

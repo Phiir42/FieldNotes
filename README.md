@@ -152,10 +152,13 @@ tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
 - `python tools/test_editor.py` checks that the map editor
   (`python tools/map_editor.py`) saves a definition without losing its layout
   or comments.
-- `python tools/sheet_painter.py` opens the sheet painter in the browser, for
-  the sheets painted from a layout (Wailing Caverns'): correct the layout by
-  hand over the minimap, the ground's heights and the spawn points, have it
-  repainted, and touch up the painting.
+- `python tools/sheet_painter.py` opens the Cartographer's Desk in the browser,
+  for every painted sheet: trace over the minimap, the ground's heights, the
+  spawn points or a screenshot of your own; paint the layout (floor, rock,
+  water) by hand, with the wall drawn for you; have Codex paint it, see where
+  the painting is off its layout and mend it; drag the skulls and the way
+  in, write names on the sheet; finish, build and install.
+  `python tools/test_painter.py` checks what it writes into the definitions.
 - `python tools/check_quest_marks.py`, `check_boss_marks.py` and
   `check_map_names.py` look for quest targets and bosses with no spot on
   their map and for parts of a map nothing can uncover. They run with the
