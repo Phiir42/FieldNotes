@@ -37,7 +37,6 @@ SHEETS = {
     "excavation-site-wetlands": {"crop": (935, 1307, 1923, 1966), "mask": None},
     # The cave as Forever has it (the old, whole one), stitched from the model's own minimap
     # textures by tools/fetch_wmo_minimap.py; the game's sheet is of the cave after it was cut down.
-    "wailing-caverns": {"crop": (-80, -82, 1896, 1235), "mask": None},
 }
 MARGIN = 34  # the parchment's own border: nothing is drawn on it
 

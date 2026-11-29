@@ -12,7 +12,8 @@
   it (the minimap would not do: rock of the ceiling lies over the floor
   in it). Two sheets: the lower caverns, and the upper with the Winding
   Chasm and the Crag of the Everliving seen from above, since the Crag's
-  ledges and Serpentis' plateau lie over its floor. Rocks and pillars
+  ledges and Serpentis' plateau lie over its floor (one ledge under the
+  plateau is on neither). Rocks and pillars
   you cannot walk through are drawn as rocks. Its halls are the
   game's (Screaming Gully, Pit of Fangs, Dreamer's Rock, Crag of the
   Everliving), with the Winding Chasm in three parts: where you come in,

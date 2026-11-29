@@ -1808,7 +1808,7 @@ local function MapPage(lines, id, inst)
 	if #sheets > 1 then
 		for _, sh in ipairs(sheets) do
 			lines[#lines + 1] = {
-				text = SHEET[sh.f] or ("Sheet " .. sh.f), font = "GameFontNormal",
+				text = sh.floor.name or SHEET[sh.f] or ("Sheet " .. sh.f), font = "GameFontNormal",
 				selected = sh == shown, gap = sh == sheets[1] and 6 or 0,
 				click = function() Select(id, "map", sh.f) end,
 			}

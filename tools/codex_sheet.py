@@ -10,6 +10,11 @@ sheet draw_minimap_sheet.py made. Afterwards check the areas still sit on the
 right rooms (python tools/make_maps.py --only <slug>, then look at
 refs/preview/<slug>-1-cells.png) and run python tools/make_maps.py.
 --dry only writes the layout references (refs/minimap/<slug>-layout.png).
+
+Wailing Caverns' two sheets are painted from a diagram of the cave's ground
+instead (tools/wailing_caverns_levels.py), with several of the game's cave
+sheets for the style and a prompt of their own (GROUND); the painting is
+then slid back onto its layout (register).
 """
 import glob, os, subprocess, sys, time
 
@@ -35,9 +40,6 @@ ABOUT = {
     "ruins-of-lordaeron": ("the ruined walled capital of Lordaeron: streets and courtyards around a domed palace", "zul-farrak-1"),
     "kroldok-stronghold": ("an ogre stronghold of stone towers and walls winding up a hillside", "zul-farrak-1"),
     "the-shapers-terrace": ("a titan garden: plains, tar pits, crystal springs and rocky highlands", "zul-farrak-1"),
-    "wailing-caverns": ("a winding natural cave system with no buildings: a spiral pit in the west, a long river gully through "
-                        "the middle, a pool with an island in the north, a great round cavern with a pond at its centre in the "
-                        "south, and a maze of twisting tunnels with small pools in the east", "wailing-caverns-1"),
     "wailing-caverns-lower": ("the lower level of a winding natural cave system with no buildings: a spiral pit in the west, "
                               "a long river gully through the middle, a pool with an island in the north, a great round "
                               "cavern studded with rock pillars around a pond in the south, and a long cavern floor with a "

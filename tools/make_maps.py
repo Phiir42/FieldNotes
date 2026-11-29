@@ -22,6 +22,8 @@ image in refs/ (tools/grid.py draws one with a coordinate grid). A floor has:
            from the instance's own minimap): the world coordinates of its
            edges, (x at the bottom, y at the right, x at the top, y at the
            left), so that spawn points can be placed on it as on the game's
+  name     what the journal calls the sheet where a dungeon has several
+           ("Lower caverns"); without it they are the first sheet, the second...
   decor    boxes (left, top, right, bottom) of page decoration that is always
            shown: the title banner and the illustration
   start    seed points of the part visible on arrival (the entrance)
@@ -853,6 +855,8 @@ def main():
                            % (cols, ", ".join(map(str, ids))))
                 # the game's map of this sheet: where you stood, read in game, is placed by it
                 out.append("\tfloor.uimap = %d" % floor.get("world", floor["uimap"]))
+            if floor.get("name"):
+                out.append("	floor.name = %s" % lua_str(floor["name"]))
             paper = papers[f - 1]
             if floor.get("paper"):
                 if write:
