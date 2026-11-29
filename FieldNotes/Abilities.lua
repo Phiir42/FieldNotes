@@ -2303,7 +2303,7 @@ C["snowblindambusher"] = { lo = 52, hi = 53, type = "Humanoid", spells = { 19472
 C["snowblindharpy"] = { lo = 52, hi = 53, type = "Humanoid", spells = { 3589 }, model = 10282 } -- Snowblind Harpy
 C["snowblindwindcaller"] = { lo = 53, hi = 54, type = "Humanoid", spells = { 6728, 9532 }, model = 10282 } -- Snowblind Windcaller
 C["snowtalon"] = { cls = "elite", type = "Beast", spells = {  }, npc = 262297 } -- Snowtalon
-C["snufflenosegopher"] = { lo = 1, hi = 1, type = "Beast", spells = {  }, model = 2838 } -- Snufflenose Gopher
+C["snufflenosegopher"] = { lo = 1, hi = 1, type = "Beast", spells = {  }, model = 2838, friend = true } -- Snufflenose Gopher
 C["snufflesnout"] = { lo = 44, hi = 44, cls = "elite", type = "Humanoid", spells = {  }, npc = 258595 } -- Snufflesnout
 C["solakarflamewreath"] = { lo = 60, hi = 60, cls = "elite", type = "Dragonkin", spells = { 16727, 16556 }, model = 9581 } -- Solakar Flamewreath
 C["soldierofthefrozenwastes"] = { lo = 60, hi = 60, cls = "elite", type = "Undead", spells = { 28457 }, model = 7869 } -- Soldier of the Frozen Wastes

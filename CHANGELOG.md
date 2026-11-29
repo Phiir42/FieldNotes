@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0-beta.14 – not yet released
+
+- The map page no longer lists as "not yet placed on the map" what no map
+  draws: the grounds between Scarlet Monastery's wings (Terrace of Repose,
+  Whispering Gardens, Tirisfal Glades) and the City of Dalaran's own name,
+  which the game gives its streets.
+- The Snufflenose Gopher you bring into Razorfen Kraul stays out of the
+  bestiary, and Blackfathom Deeps' Voidwalker Minions are filed with the
+  shadowmages who call them, in the Moonshrine Ruins.
+
 ## 0.2.0-beta.13
 
 - City of Dalaran's map is the game's own painted map of Dalaran, and the

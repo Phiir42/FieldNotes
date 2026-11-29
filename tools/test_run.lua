@@ -536,6 +536,9 @@ step("every page of the journal", function()
 	check("map opens", open("Map"))
 	check("map page text", pageText():find("What you have charted", 1, true))
 	check("an unmapped hall is listed, not the place's own name", pageText():find("not yet placed on the map: Somewhere Unmapped.", 1, true))
+	check("Scarlet Monastery's grounds and Dalaran's own name are known to have no drawing",
+		ns.Maps[189].unplaced[ns:AreaKey("Terrace of Repose")] and ns.Maps[2959].unplaced[ns:AreaKey("Dalaran")])
+	check("the gopher you bring into Razorfen Kraul is a friend", ns.Creatures.snufflenosegopher.friend)
 	check("a creature placed by a spawn of several kinds is known", ns.Creatures.shadowcharger and ns.Creatures.shadowcharger.lo == 20)
 	-- a boss marker for the boss that was faced, and it leads to its page
 	local marks, quests, lit = 0, 0, 0

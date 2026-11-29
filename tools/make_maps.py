@@ -23,6 +23,9 @@ image in refs/ (tools/grid.py draws one with a coordinate grid). A floor has:
   start    seed points of the part visible on arrival (the entrance)
   areas    { "Name": [seed points] }
   aliases  { "Other name": "Name" }
+MAP can also hold "unplaced": sub-zone names the game reports in the instance
+that no sheet draws (the grounds outside, the city's own name), so the map
+page does not list them as halls left off the map.
 A name is anything the journal records in the dungeon: a sub-zone, a boss or
 a creature fought. Meeting any of an area's names uncovers it. Every drawn
 pixel outside the decor boxes belongs to the area with the nearest seed, so
@@ -791,6 +794,10 @@ def main():
             continue
         out.append("-- " + slug)
         out.append("ns.Maps[%d] = {}" % dungeon["instance"])
+        if dungeon.get("unplaced"):
+            # sub-zones the game names here that no sheet draws: not listed as left off the map
+            out.append("ns.Maps[%d].unplaced = { %s }" % (dungeon["instance"], ", ".join(
+                '[key("%s")] = true' % n.replace('"', '\\"') for n in dungeon["unplaced"])))
         splits, papers = [], []
         for floor in dungeon["floors"]:
             img, pieces = split(floor, blank)

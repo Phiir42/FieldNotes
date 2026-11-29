@@ -254,6 +254,9 @@ RANKS = {1: "elite", 2: "rareelite", 3: "worldboss", 4: "rare"}
 TYPES = {1: "Beast", 2: "Dragonkin", 3: "Demon", 4: "Elemental", 5: "Giant", 6: "Undead", 7: "Humanoid",
          8: "Critter", 9: "Mechanical"}
 MAX_CREATURE_SPELLS = 6
+# Creatures of a dungeon that are on your side though the database gives them
+# no one to talk to: kept out of the bestiary when they only spoke up in a fight.
+FRIENDS = {"Snufflenose Gopher"}  # Razorfen Kraul's quest pet, which you bring yourself
 
 
 def creature_lines(names, boss_keys):
@@ -273,7 +276,7 @@ def creature_lines(names, boss_keys):
                                                     "rank": 0, "type": c["type"], "spells": [], "friend": True,
                                                     "model": c.get("model", 0)})
             m["model"] = m["model"] or c.get("model", 0)
-            m["friend"] = m["friend"] and bool(c.get("npc"))
+            m["friend"] = m["friend"] and (bool(c.get("npc")) or c["name"] in FRIENDS)
             if c["lo"]:  # (a summoned pet's level, unknown, is 0: it does not count)
                 m["lo"], m["hi"] = min(m["lo"] or c["lo"], c["lo"]), max(m["hi"], c["hi"])
             m["rank"] = max(m["rank"], c["rank"] if c["rank"] in RANKS else 0)

@@ -133,6 +133,7 @@ do
 	floor.areas[key("Twilight Aquamancer")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Loreseeker")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Shadowmage")] = floor.areas[key("Moonshrine Ruins")]
+	floor.areas[key("Voidwalker Minion")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Elementalist")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Aku'mai Snapjaw")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Barbed Crustacean")] = floor.areas[key("Moonshrine Ruins")]
@@ -746,6 +747,7 @@ do
 end
 -- city-of-dalaran
 ns.Maps[2959] = {}
+ns.Maps[2959].unplaced = { [key("Dalaran")] = true }
 do
 	local floor = { cols = 4, tiles = { 237720, 237724, 237725, 237726, 237727, 237728, 237729, 237730, 237731, 237721, 237722, 237723 }, areas = {}, count = 0 }
 	floor.uimap = 125
@@ -2303,6 +2305,7 @@ do
 end
 -- scarlet-monastery
 ns.Maps[189] = {}
+ns.Maps[189].unplaced = { [key("Terrace of Repose")] = true, [key("Whispering Gardens")] = true, [key("Tirisfal Glades")] = true }
 do
 	local floor = { cols = 4, tiles = { 449760, 449764, 449765, 449766, 449767, 449768, 449769, 449770, 449771, 449761, 449762, 449763 }, areas = {}, count = 0 }
 	floor.uimap = 302

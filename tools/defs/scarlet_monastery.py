@@ -5,6 +5,10 @@ MAP = {
     "slug": "scarlet-monastery",
     "path": "sheets",  # each sheet is one road of its own, areas in the order you pass through them
     "creatures": "auto",  # file creatures by their spawn points (see make_maps.creature_rooms)
+    # Scarlet Chaplains, Monks, Myrmidons and Defenders are left unfiled on purpose: the classic
+    # data has them in more than one wing, and naming them here opens the Cathedral from the Library
+    # the grounds between the wings, which Forever keeps inside the instance: no sheet draws them
+    "unplaced": ["Terrace of Repose", "Whispering Gardens", "Tirisfal Glades"],
     "floors": [
         {   # Graveyard
             "ref": "scarlet-monastery-1",

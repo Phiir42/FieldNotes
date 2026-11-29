@@ -69,6 +69,7 @@ MAP = {
                 "Twilight Aquamancer": "Moonshrine Ruins",
                 "Twilight Loreseeker": "Moonshrine Ruins",
                 "Twilight Shadowmage": "Moonshrine Ruins",
+                "Voidwalker Minion": "Moonshrine Ruins",  # the shadowmages' own
                 "Twilight Elementalist": "Moonshrine Ruins",
                 "Aku'mai Snapjaw": "Moonshrine Ruins",
                 "Barbed Crustacean": "Moonshrine Ruins",

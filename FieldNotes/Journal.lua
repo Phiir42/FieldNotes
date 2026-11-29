@@ -1755,10 +1755,12 @@ local function MapPage(lines, id, inst)
 	QuestMarks(id, shown.floor, shown.marks)
 	lines[#lines + 1] = { text = "", gap = 6, space = MAP_H, map = shown }
 
-	-- (not the place's own name, which the game gives its entrance)
-	local loose, itself = {}, ns:AreaKey(inst.name)
+	-- (not the place's own name, which the game gives its entrance, nor the
+	-- names the map is known to have no drawing for: floors.unplaced)
+	local loose, itself, none = {}, ns:AreaKey(inst.name), floors.unplaced or {}
 	for _, a in ipairs(inst.areas) do
-		if not placed[a.name] and ns:AreaKey(a.name) ~= itself then loose[#loose + 1] = a.name end
+		local key = ns:AreaKey(a.name)
+		if not placed[a.name] and key ~= itself and not none[key] then loose[#loose + 1] = a.name end
 	end
 	if #loose > 0 then
 		Faded(lines, "Visited, but not yet placed on the map: " .. table.concat(loose, ", ") .. ".")

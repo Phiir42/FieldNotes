@@ -22,6 +22,8 @@
 # same run.
 MAP = {'instance': 2959,
  'slug': 'city-of-dalaran',
+ # the city's own name, which the game gives the streets between the named quarters
+ 'unplaced': ['Dalaran'],
  'bosses': {'Arcane Anomaly': (1, 697, 302),
             'Mana Wraith': (1, 716, 284),
             'Fel Ancient': (1, 497, 321),

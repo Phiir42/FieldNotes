@@ -49,8 +49,8 @@ def shipped_bosses(instance):
     start = text.find("ns.Maps[%d] = {}" % instance)
     if start < 0:
         return {}
-    end = text.find("\nns.Maps[", start + 10)
-    block = text[start:end if end > 0 else len(text)]
+    nxt = re.search(r"\nns\.Maps\[\d+\] = \{\}", text[start + 10:])  # where the next dungeon begins
+    block = text[start:start + 10 + nxt.start() if nxt else len(text)]
     out = {}
     for m in re.finditer(r"floor\.bosses = \{(.*?)\}\n(?:\t[^\n]*\n)*?\tns\.Maps\[\d+\]\[(\d+)\]", block, re.S):
         out[int(m.group(2))] = [(n, int(x), int(y)) for n, x, y in
