@@ -193,6 +193,10 @@ def build(slug):
         return False, "Build failed:\n" + (run.stderr or run.stdout)[-1500:]
     try:
         shutil.copytree(os.path.join(ROOT, "FieldNotes"), ADDONS, dirs_exist_ok=True)
+        ours = set(os.listdir(os.path.join(ROOT, "FieldNotes", "Maps")))
+        for old in os.listdir(os.path.join(ADDONS, "Maps")):          # a texture no longer shipped (or shipped in another format)
+            if old not in ours and old.endswith((".tga", ".blp")):
+                os.remove(os.path.join(ADDONS, "Maps", old))
         lines.append("Installed: /reload in game to see it.")
     except OSError as e:
         lines.append("Built, but not installed: %s" % e)

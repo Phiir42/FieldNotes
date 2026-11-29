@@ -9,7 +9,9 @@
 - The painted maps (Wailing Caverns and the new dungeons) are half again
   as fine as the game's own, to bear being looked at closer: they were
   stored at half size, which showed blurred. Alcaz Prison's, drawn another
-  way, is as fine as the game's.
+  way, is as fine as the game's. They are kept in the game's own
+  compressed kind of picture, so the addon is no heavier for it: about
+  9 MB to download, where it would have been over 40.
 - Wailing Caverns has a map of the whole cave. The game's own map is of
   the cave after it was cut down and lacks most of the Winding Chasm, so
   it is painted anew, from the cave's own floor as the game's files have

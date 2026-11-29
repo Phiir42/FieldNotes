@@ -53,6 +53,8 @@ is a small alpha mask per area, made like this:
 """
 import glob, importlib.util, json, os, re, sys
 
+import blp
+
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -155,8 +157,8 @@ def load_art(name, blank):
 
 
 def art_tiles(img, base, write, big=None):
-    """Cut a shipped sheet into square tiles. -> (texture names, columns, a tile's size in
-    sheet px). big: the sheet as painted, where that is larger than the reference size; it
+    """Cut a shipped sheet into square tiles, each saved as the game's own compressed
+    texture (blp.py: a sixth of a TGA). -> (texture names, columns, a tile's size in sheet px). big: the sheet as painted, where that is larger than the reference size; it
     is shipped as large, with what was done to the sheet since (img) laid over it."""
     if big is not None and big.size == BIG:
         cols, rows, size = W // BIG_TILE, H // BIG_TILE, BIG[0] * BIG_TILE // W
@@ -166,8 +168,8 @@ def art_tiles(img, base, write, big=None):
             for c in range(cols):
                 names.append(f"{base}-t{r * cols + c + 1}")
                 if write:
-                    sheet.crop((c * size, r * size, (c + 1) * size, (r + 1) * size)).convert("RGBA").save(
-                        os.path.join(OUT, names[-1] + ".tga"))
+                    blp.save(sheet.crop((c * size, r * size, (c + 1) * size, (r + 1) * size)),
+                             os.path.join(OUT, names[-1] + ".blp"))
         return names, cols, BIG_TILE
     cols, rows = -(-W // ART_TILE), -(-H // ART_TILE)
     sheet = Image.new("RGB", (cols * ART_TILE, rows * ART_TILE))
@@ -180,7 +182,7 @@ def art_tiles(img, base, write, big=None):
             names.append(name)
             if write:
                 tile = sheet.crop((c * ART_TILE, r * ART_TILE, (c + 1) * ART_TILE, (r + 1) * ART_TILE))
-                tile.resize((size, size), Image.LANCZOS).convert("RGBA").save(os.path.join(OUT, name + ".tga"))
+                blp.save(tile.resize((size, size), Image.LANCZOS), os.path.join(OUT, name + ".blp"))
     return names, cols, ART_TILE
 
 
@@ -848,7 +850,7 @@ def main():
     blank, count = blank_parchment()
     if write:
         os.makedirs(OUT, exist_ok=True)
-        for old in glob.glob(os.path.join(OUT, "*.tga")):
+        for old in glob.glob(os.path.join(OUT, "*.tga")) + glob.glob(os.path.join(OUT, "*.blp")):
             os.remove(old)
         Image.fromarray(blank.astype(np.uint8)).resize(BLANK, Image.LANCZOS).save(os.path.join(OUT, "parchment.tga"))
         print(f"parchment.tga from {count} reference maps")
@@ -894,7 +896,7 @@ def main():
             if "art" in floor:
                 ids, cols, tile = art_tiles(img, base, write, ART_BIG.get(floor["art"]))
                 for stale in range(len(ids) + 1, 7):      # (a sheet that had more tiles before)
-                    path = os.path.join(OUT, "%s-t%d.tga" % (base, stale))
+                    path = os.path.join(OUT, "%s-t%d.blp" % (base, stale))
                     if write and os.path.exists(path):
                         os.remove(path)
                 out.append("\tlocal floor = { cols = %d, tile = %d, tiles = { %s }, areas = {}, count = 0 }"
@@ -989,7 +991,7 @@ def main():
         return
     with open(LUA, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(out) + "\n")
-    files = glob.glob(os.path.join(OUT, "*.tga"))
+    files = glob.glob(os.path.join(OUT, "*.tga")) + glob.glob(os.path.join(OUT, "*.blp"))
     print(f"wrote Maps.lua and {len(files)} textures, {sum(map(os.path.getsize, files)) / 1e6:.2f} MB")
 
 
