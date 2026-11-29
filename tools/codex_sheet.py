@@ -19,10 +19,11 @@ then slid back onto its layout (register).
 import glob, os, subprocess, sys, time
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw_minimap_sheet import SHEETS, ROOT, W, H
+import wailing_caverns_levels as levels
 
 CROPS = dict({k: v["crop"] for k, v in SHEETS.items()}, **{
     "alcaz-prison": (120, 170, 450, 390),
@@ -42,9 +43,7 @@ ABOUT = {
     "the-shapers-terrace": ("a titan garden: plains, tar pits, crystal springs and rocky highlands", "zul-farrak-1"),
     "wailing-caverns-lower": ("the lower level of a winding natural cave system with no buildings: a spiral pit in the west, "
                               "a long river gully through the middle, a pool with an island in the north, a long cavern "
-                              "floor with a stream in the south-east, and a short passage running south from the gully. "
-                              "That passage is the way in: its southern tip is open, and there the floor fades softly "
-                              "into bare parchment with no wall drawn across it", CAVES),
+                              "floor with a stream in the south-east, and a short passage running south from the gully", CAVES),
     "wailing-caverns-upper": ("the upper level of a winding natural cave system with no buildings: a maze of twisting "
                               "tunnels with a few small pools, and in the west a tall cavern with a stream along its floor, "
                               "narrow ledges climbing its western wall and a high flat plateau at its northern end", CAVES),
@@ -63,29 +62,76 @@ Requirements:
 - No text, no labels, no numbers, no legend, no compass, no title banner, no icons.
 """
 
-# for a layout drawn from the dungeon's own ground (tools/wailing_caverns_levels.py): several style sheets
+# for a layout drawn from the dungeon's own ground (tools/wailing_caverns_levels.py): an underpainting
+# already in the game's colours and shapes, so that the painter adds the hand and the paper and nothing else
 GROUND = """Generate one image with your image generation tool. Do not write code.
 
-Image 1 is a plain survey diagram, seen from straight above, of the walkable ground of a World of Warcraft dungeon: {what}. It is not art. In it:
-- sand colour is ground you can walk on; paler sand is higher ground, darker sand is lower, and a sudden change of shade is a ledge or a drop;
-- blue is water;
-- a dark brown patch is rock standing on the ground: the foot of a cave wall, a pillar, a boulder or a rockfall, where nobody can walk;
-- a thin dark brown line across or along the sand is the edge of a drop: the ground on one side is yards higher than on the other and nobody can walk across the line. Where a strip of paler ground runs between two such lines across darker ground, it is a natural rock bridge passing over a lower passage;
-- flat grey is not cave: around the cave it is the solid rock outside, and a grey hole inside the ground is a pillar of that same rock, joining floor to ceiling.
-The other images are official dungeon map sheets from the game, shown only for their art style. Study how they draw cave floors, cave walls, rock outcrops, ledges and water.
+Image 1 is a flat-colour underpainting of a World of Warcraft dungeon map, seen from straight above: {what}. Its shapes are exact and final. Its colours mean:
+- pale tan: cave floor (a darker tan is lower floor);
+- dark brown: solid rock. The band of dark brown around the floor is the cave wall; every patch of dark brown standing inside the floor is a pillar or rock of that same wall;
+- thin near-black lines: the edge where floor meets rock, or where floor drops to lower floor;
+- pale grey-blue: water;
+- flat grey: nothing. It becomes the bare parchment of the page.
+The other images are official dungeon map sheets from the game. They are drawn in exactly these conventions: look at how their walls are one soft dark brown band, how their pillars are flat blobs of that same brown, and how flat and pale their floors are.
 
-Paint a new dungeon map sheet of the place in image 1, in exactly the style of those sheets: an aged tan parchment page filling the whole image, with the cave painted on it top-down in the game's hand-painted map style (pale earthen floors, a dark irregular rim of rock wall around every chamber and tunnel, soft shadows, muted earthy colours), fading into bare parchment around the edges.
+Repaint image 1 as a finished sheet in the style of those official sheets. Your work is the surface only: aged parchment grain over everything, soft hand-painted mottling inside each colour area, slightly soft and irregular hand-drawn edges, and the outer edge of the wall band fading softly into the parchment page.
 
 Requirements:
-- Landscape 3:2 image (1536x1024).
-- Keep the layout of image 1 exactly: the same chambers, tunnels, openings and water, in the same positions, sizes and proportions. Do not add, remove, mirror, straighten or rearrange anything. Every passage that is open in image 1 stays open and every gap between passages stays closed.
-- Image 1 gives positions only. Do not copy its flat colours, its facets, its jagged triangle edges or any stray speck or line: draw smooth natural cave outlines through them, as in the style sheets.
-- Make what can be walked on unmistakable. Floors are pale and clean. Two kinds of thing stand in the floor, and they must look different. A grey hole inside the floor is a pillar: paint it as a hole in the map, exactly like the outside of the cave - the same flat parchment tone as the page around the cave, ringed by the same dark rim of wall as the cave's outer edge, with no boulder, no shading and no highlight on top. A dark brown patch is a loose rock or boulder lying on the floor: paint it as a small solid mass of dark, heavily outlined rock with a cast shadow. Keep each where it is and at its size. Do not add rocks, rubble, dots or dark patches anywhere else on the floors, and do not turn a pillar into a boulder or a boulder into a pillar.
-- Every thin dark line in image 1 is kept, exactly where it is, as a firm dark cliff edge with a shadow cast onto the lower (darker) side, so that it is plain the two sides are at different heights and do not join. Never smooth a line away or merge the ground on its two sides into one open floor. A bridge is drawn passing over the lower passage, which disappears beneath it. Higher ground stays a little paler than lower ground.
-- Water is a muted blue-green with a darker shoreline, and only where image 1 is blue: the same pools, of the same shape and size. Never paint water anywhere else, least of all in a grey hole or on a dark brown patch.
-- The cave sits in exactly the same place on the page as in image 1 and at the same size: do not centre it or move it up or down, with plain parchment everywhere else. The flat grey around it is not rock to be painted: it becomes parchment.
-- No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures.
+- Landscape 3:2 image (1536x1024). An aged tan parchment page fills the whole image.
+- Every shape of image 1 stays exactly where it is, at its size: every floor, every dark brown patch, every line, every pool. Do not add, remove, merge, move, mirror or resize anything.
+- Each area keeps its colour family: floor stays pale tan, rock stays dark brown, water stays pale grey-blue. Never paint water where image 1 has none. Never paint floor over a dark brown patch, however small.
+- Rock is flat: no boulders, no highlights, no cast shadows, no 3D shading. Pillars are simply patches of the wall's brown with a thin dark outline, as on the official sheets.
+- Floors are flat and clean: no scattered stones, dots, cracks or patches that are not in image 1.
+- No text, no labels, no numbers, no legend, no compass, no title banner, no icons, no creatures, no page border ornaments.
 """
+
+
+def classes(ref):
+    """The layout reference by kind: (floor, rock, water) masks at the sheet's size."""
+    lay = np.asarray(Image.open(ref).convert("RGB")).astype(np.float32)
+
+    def near(colour, by):
+        return np.sqrt(((lay - np.array(colour, np.float32)) ** 2).sum(axis=2)) < by
+    inside = np.abs(lay - 110).max(axis=2) > 12
+    rock = inside & (near(levels.WALL, 45) | near(levels.LINE, 45))
+    water = inside & ~rock & near(levels.WATER, 28)
+    return inside & ~rock & ~water, rock, water
+
+
+def conform(img, ref):
+    """(the painting put right, how much of it was wrong): where the painter gave a spot
+    another kind than the layout has there (floor over a pillar, a pool that is not one),
+    the spot is repainted in the painting's own colour for the right kind, keeping its grain."""
+    kinds = classes(ref)
+    a = np.asarray(img).astype(np.float32)
+    soft = np.asarray(img.filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32)
+    sure = [np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))) > 0 for k in kinds]
+    tone = [np.median(soft[k], axis=0) if k.sum() > 50 else None for k in sure]
+    dist = np.stack([np.sqrt(((soft - t) ** 2).sum(axis=2)) if t is not None else np.full(a.shape[:2], 1e9) for t in tone])
+    seen = dist.argmin(axis=0)
+    wrong = np.zeros(a.shape[:2], bool)
+    out = a.copy()
+    grain = a - np.asarray(img.filter(ImageFilter.GaussianBlur(3))).astype(np.float32)
+    share = []
+    for i, k in enumerate(sure):
+        bad = k & (seen != i) & (dist[i] > 30)
+        share.append(bad.sum() / max(1, k.sum()))
+        wrong |= bad
+        if tone[i] is not None:
+            out[bad] = tone[i] + grain[bad]
+    m = np.asarray(Image.fromarray((wrong * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+                   .filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)[..., None] / 255
+    fixed = Image.fromarray(np.clip(a * (1 - m) + out * m, 0, 255).astype(np.uint8))
+    # A painter that only pasted the underpainting on a page leaves the wall's outer edge as
+    # hard as the underpainting's; a painted one is soft there.
+    lay = np.asarray(Image.open(ref).convert("RGB")).astype(np.int16)
+    outside = Image.fromarray(((np.abs(lay - 110).max(axis=2) <= 12) * 255).astype(np.uint8))
+    ring = (np.asarray(outside) > 0) & (np.asarray(outside.filter(ImageFilter.MinFilter(7))) == 0)
+    gy, gx = np.gradient(np.asarray(img.convert("L")).astype(np.float32))
+    hard = float(np.percentile(np.hypot(gx, gy)[ring], 90))
+    print("  off the layout: floor %.1f%%, rock %.1f%%, water %.1f%%; outer edge %.0f (hard above %d)"
+          % (*(100 * v for v in share), hard, HARD))
+    return fixed, max(share) + (1 if hard > HARD else 0)
 
 
 def layout(slug):
@@ -116,24 +162,42 @@ def register(img, ref):
     return Image.fromarray(np.asarray(img)[ys][:, xs])
 
 
+HARD = 22
+TRIES, GOOD = 3, 0.04   # a painting from the ground is done again while this share of some kind is off the layout
+
+
 def paint(slug):
     what, style = ABOUT[slug]
-    ref, started = layout(slug), time.time()
+    ref = layout(slug)
     styles = [style] if isinstance(style, str) else style
     images = [a for s in styles for a in ("-i", os.path.join(ROOT, "refs", s + ".png"))]
-    subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref, *images, "-"],
-                   input=(PROMPT if isinstance(style, str) else GROUND).format(what=what),
-                   text=True, cwd=ROOT, shell=(os.name == "nt"), check=True)
-    made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
-                                 recursive=True) if os.path.getmtime(p) > started]
-    if not made:
-        print("!!", slug, "Codex made no image")
+    best = None
+    for _ in range(1 if isinstance(style, str) else TRIES):
+        started = time.time()
+        subprocess.run(["codex", "exec", "--sandbox", "workspace-write", "-i", ref, *images, "-"],
+                       input=(PROMPT if isinstance(style, str) else GROUND).format(what=what),
+                       text=True, cwd=ROOT, shell=(os.name == "nt"), check=True, stdout=subprocess.DEVNULL)
+        made = [p for p in glob.glob(os.path.join(os.path.expanduser("~"), ".codex", "generated_images", "**", "*.png"),
+                                     recursive=True) if os.path.getmtime(p) > started]
+        for stray in glob.glob(os.path.join(ROOT, "*.png")):      # (the painter leaves a copy in the project)
+            if os.path.getmtime(stray) > started:
+                os.remove(stray)
+        if not made:
+            print("!!", slug, "Codex made no image")
+            continue
+        img = Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
+        if isinstance(style, str):
+            best = (0, img)
+            break
+        img, off = conform(register(img, ref), ref)
+        if best is None or off < best[0]:
+            best = (off, img)
+        if off <= GOOD:
+            break
+    if best is None:
         return
     out = os.path.join(ROOT, "tools", "art", slug + ".png")
-    img = Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
-    if not isinstance(style, str):
-        img = register(img, ref)
-    img.save(out)
+    best[1].save(out)
     print("wrote", out)
 
 

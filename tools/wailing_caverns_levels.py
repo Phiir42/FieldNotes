@@ -75,7 +75,9 @@ SHELF = 1500                                             # px: a small piece thi
 PILLAR = 10.0                                            # yards tall: a pillar, whatever the ceiling
 MIN_ROCK = 36                                            # px: a rock smaller than three yards across is not drawn
 DROP = 2.5                                               # yards between neighbours shown that make a cliff
-ROCK = (84, 60, 44)
+BAND = 22                                                # px of wall drawn round the ground
+LOW, HIGH = (166, 138, 88), (204, 180, 124)              # floor, from the lowest to the highest
+WATER, WALL, LINE = (146, 160, 152), (104, 78, 40), (62, 44, 20)
 NONE = 999.0
 
 
@@ -292,26 +294,37 @@ class Ground:
         return height, light, chamber, (rock | stone) & ~pillar, edge & there & ~stone & ~pillar, pillar
 
     def paint(self, chambers, crag_below=None):
+        """The sheet as an underpainting in the manner of the game's own cave sheets: flat pale
+        floor (lower ground a shade darker), flat grey-blue water, and one dark brown for all
+        rock - a band of wall round the ground, and the pillars and rocks standing in it as
+        blobs of that same wall - with a thin darker line where floor meets rock or drops."""
         height, light, chamber, rock, edge, pillar = self.sheet(chambers, crag_below)
-        there = (height != NONE) & ~rock & ~pillar
-        wet = np.zeros(there.shape, bool)
+        ground = (height != NONE) & ~rock & ~pillar
+        wet = np.zeros(ground.shape, bool)
         for g in chambers:
-            wet |= there & (chamber == g) & (self.water[g] != NONE) & (self.water[g] > height + 0.1)
-        lo, hi = np.percentile(height[there], [2, 98])
-        k = np.clip((height - lo) / max(1.0, hi - lo), 0, 1)[..., None]
-        sand = np.array([150, 116, 78]) * (1 - k) + np.array([224, 192, 136]) * k   # low ground darker
-        sand = sand * (0.7 + 0.45 * light[..., None])
-        sand[wet] = np.array([70, 138, 150]) * (0.85 + 0.2 * light[wet][:, None])
-        img = np.zeros(there.shape + (4,), np.uint8)
-        img[..., :3] = np.clip(sand, 0, 255)
-        img[..., 3] = 255
-        img[..., :3] = np.asarray(Image.fromarray(img).convert("RGB").filter(ImageFilter.MedianFilter(3)))
-        img[rock | edge, :3] = ROCK
+            wet |= ground & (chamber == g) & (self.water[g] != NONE) & (self.water[g] > height + 0.1)
+
+        def im(a):
+            return Image.fromarray((a * 255).astype(np.uint8))
+
         # pinholes between triangles closed; slivers on the walls (thinner than three yards) dropped
-        a = Image.fromarray(((there | rock) * 255).astype(np.uint8))
-        a = a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
-        a = a.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))
-        img[..., 3] = np.asarray(a) * ~pillar
+        ground = np.asarray(im(ground).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+                            .filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))) > 0
+        ground &= ~pillar & ~rock
+        band = np.asarray(im(ground).filter(ImageFilter.MaxFilter(2 * BAND + 1))) > 0
+        outside, _ = label(~band)
+        rim = np.unique(np.concatenate([outside[0], outside[-1], outside[:, 0], outside[:, -1]]))
+        wall = (band | ~np.isin(outside, rim)) & ~ground      # the band, and all rock the cave encloses
+        lo, hi = np.percentile(height[ground & (height != NONE)], [2, 98])
+        k = np.clip((np.where(height == NONE, lo, height) - lo) / max(1.0, hi - lo), 0, 1)
+        k = np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))) / 255.0
+        img = np.zeros(ground.shape + (4,), np.uint8)
+        img[..., :3] = (np.array(LOW) * (1 - k[..., None]) + np.array(HIGH) * k[..., None])
+        img[wet, :3] = WATER
+        img[wall, :3] = WALL
+        line = wall & (np.asarray(im(ground).filter(ImageFilter.MaxFilter(5))) > 0)
+        img[line | (edge & ground), :3] = LINE
+        img[..., 3] = (ground | wall) * 255
         return Image.fromarray(img)
 
     def report(self):
