@@ -558,6 +558,36 @@ step("every page of the journal", function()
 	-- know, where you stood as it fell
 	check("two boss markers on the map (found " .. marks .. ")", marks == 2)
 	do
+		-- looking closer: the wheel over the map (the mock's cursor is 100 right and
+		-- 100 down from the window's corner), dragging, and a right-click back
+		local sheetFrame, view
+		for _, f in ipairs(M.frames) do
+			if rawget(f, "zoom") then sheetFrame, view = f, rawget(f, "view") end
+		end
+		check("the map begins whole", sheetFrame and sheetFrame.zoom == 1 and sheetFrame.ox == 0)
+		local wheel = view.__scripts.OnMouseWheel
+		wheel(view, 1)
+		check("the wheel looks closer, at what is under the cursor",
+			sheetFrame.zoom == 1.25 and math.abs(sheetFrame.ox - 20) < 0.001 and math.abs(sheetFrame.oy - 20) < 0.001)
+		for _ = 1, 12 do wheel(view, 1) end
+		check("no closer than three times", sheetFrame.zoom == 3)
+		local w, h = sheetFrame:GetSize()
+		view.__scripts.OnMouseDown(view, "LeftButton")
+		local at = GetCursorPosition
+		GetCursorPosition = function() return -5000, 9000 end -- dragged far up and to the left
+		view.__scripts.OnUpdate(view)
+		GetCursorPosition = at
+		view.__scripts.OnMouseUp(view)
+		check("dragging stops at the sheet's edge", math.abs(sheetFrame.ox - w * 2 / 3) < 0.001
+			and math.abs(sheetFrame.oy - h * 2 / 3) < 0.001
+			and view.__scripts.OnUpdate == nil)
+		for _ = 1, 12 do wheel(view, -1) end
+		check("the wheel steps back to the whole sheet and no further", sheetFrame.zoom == 1 and sheetFrame.ox == 0)
+		wheel(view, 1)
+		view.__scripts.OnMouseDown(view, "RightButton")
+		check("a right-click shows it whole", sheetFrame.zoom == 1)
+	end
+	do
 		local said
 		for _, f in ipairs(M.frames) do
 			if f.__kind == "Button" and f.__shown and rawget(f, "go") and rawget(f, "name") == "Rhahk'Zor" then said = f.note end

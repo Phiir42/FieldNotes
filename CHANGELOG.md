@@ -2,6 +2,10 @@
 
 ## 0.2.0-beta.14 – not yet released
 
+- The map can be looked at closer: roll the mouse wheel over it to bring
+  what is under the cursor up to three times nearer, drag the map to move
+  about, and right-click it to see the whole sheet again. Boss and quest
+  marks keep their size. Seen whole, rolling back still scrolls the page.
 - The map page no longer lists as "not yet placed on the map" what no map
   draws: the grounds between Scarlet Monastery's wings (Terrace of Repose,
   Whispering Gardens, Tirisfal Glades) and the City of Dalaran's own name,

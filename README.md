@@ -15,7 +15,9 @@ you walk, the creatures you fight, the bosses you face and what they drop.
 
 - **Map** – a parchment sheet for each dungeon that is uncovered room by room
   as you reach it, drawn in the game's own dungeon-map art. Bosses you have
-  faced are marked with a skull; click one for its page. Inside a dungeon the
+  faced are marked with a skull; click one for its page. Roll the mouse
+  wheel over the map to look closer, drag to move about, right-click to see
+  it whole again. Inside a dungeon the
   map key (`M`) opens this map together with the game's own; Shift-`M`
   opens the game's map alone.
 - **Bosses** – a page per boss: attempts, victories, defeats, your fastest

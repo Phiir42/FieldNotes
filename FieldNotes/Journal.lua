@@ -946,9 +946,87 @@ end
 ---------------------------------------------------------------------------
 local SketchDone
 
+-- Looking closer. The sheet (canvas) lies in a window of the map's size
+-- (canvas.view) that cuts off what falls outside it, and is scaled there:
+-- canvas.zoom times larger, with the point (canvas.ox, canvas.oy) of the
+-- sheet, in its own unscaled units, at the window's top left corner. The
+-- wheel looks closer at what is under the cursor, dragging moves the sheet,
+-- a right-click steps all the way back.
+local ZOOM_MAX, ZOOM_STEP = 3, 1.25
+
+-- The marks keep their size whatever the zoom: scaled back down, and so
+-- placed in units that many times smaller.
+local function PlaceMarks()
+	local z = canvas.zoom
+	for _, b in ipairs(canvas.marks) do
+		if b.px then
+			b:SetScale(1 / z)
+			b:ClearAllPoints()
+			b:SetPoint("CENTER", canvas, "TOPLEFT", b.px * z + b.dx, b.py * z + b.dy)
+		end
+	end
+end
+
+local function SetZoom(z, ox, oy)
+	z = math.max(1, math.min(ZOOM_MAX, z))
+	if z < 1.01 then z = 1 end
+	ox = math.max(0, math.min(MAP_W - MAP_W / z, ox or 0))
+	oy = math.max(0, math.min(MAP_H - MAP_H / z, oy or 0))
+	canvas.zoom, canvas.ox, canvas.oy = z, ox, oy
+	canvas:SetScale(z)
+	canvas:ClearAllPoints()
+	canvas:SetPoint("TOPLEFT", canvas.view, "TOPLEFT", -ox, oy)
+	-- at its usual size the sheet takes no clicks, so the journal can be dragged by it as before
+	canvas.view:EnableMouse(z > 1)
+	PlaceMarks()
+end
+
+-- Where the cursor is on the window, from its top left corner.
+local function CursorOnMap()
+	local view = canvas.view
+	local x, y = GetCursorPosition()
+	local s = view:GetEffectiveScale()
+	return x / s - view:GetLeft(), view:GetTop() - y / s
+end
+
 local function CreateCanvas()
-	canvas = CreateFrame("Frame", nil, page.child)
+	local view = CreateFrame("Frame", nil, page.child)
+	view:SetSize(MAP_W, MAP_H)
+	if view.SetClipsChildren then view:SetClipsChildren(true) end
+	canvas = CreateFrame("Frame", nil, view)
 	canvas:SetSize(MAP_W, MAP_H)
+	canvas.view = view
+	if view.SetClipsChildren then -- (without it a larger sheet would spill over the page)
+		view:EnableMouseWheel(true)
+		view:SetScript("OnMouseWheel", function(_, delta)
+			local z = canvas.zoom
+			if delta < 0 and z <= 1 then
+				-- nothing to step back from: the page scrolls, as anywhere else on it
+				local onWheel = page.sf:GetScript("OnMouseWheel")
+				if onWheel then onWheel(page.sf, delta) end
+				return
+			end
+			local nz = math.max(1, math.min(ZOOM_MAX, delta > 0 and z * ZOOM_STEP or z / ZOOM_STEP))
+			-- what is under the cursor stays under it
+			local mx, my = CursorOnMap()
+			SetZoom(nz, canvas.ox + mx / z - mx / nz, canvas.oy + my / z - my / nz)
+		end)
+		view:SetScript("OnMouseDown", function(self, button)
+			if button == "RightButton" then SetZoom(1) return end
+			local x, y = CursorOnMap()
+			local ox, oy = canvas.ox, canvas.oy
+			self:SetScript("OnUpdate", function()
+				local nx, ny = CursorOnMap()
+				SetZoom(canvas.zoom, ox - (nx - x) / canvas.zoom, oy - (ny - y) / canvas.zoom)
+			end)
+		end)
+		view:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+	end
+	-- hidden with its page: a drag is over, and what was being drawn is finished
+	view:SetScript("OnHide", function(self)
+		self:SetScript("OnUpdate", nil)
+		SketchDone()
+	end)
 	local blank = canvas:CreateTexture(nil, "BACKGROUND")
 	blank:SetAllPoints()
 	blank:SetTexture(ns.MAP_BLANK)
@@ -959,7 +1037,7 @@ local function CreateCanvas()
 	canvas.marks = {}  -- boss markers, reused
 	canvas.anim = {}   -- parts being sketched in
 	canvas.reveals = {} -- spare wipe masks
-	canvas:SetScript("OnHide", function() SketchDone() end)
+	SetZoom(1)
 end
 
 ---------------------------------------------------------------------------
@@ -1543,7 +1621,10 @@ local function DrawMap(sheet)
 	-- a sheet on other paper than the dungeon sheets (Wrath's Dalaran) brings its own blank
 	canvas.blank:SetTexture(floor.blank or ns.MAP_BLANK)
 	-- another sheet: whatever was being drawn is simply finished
-	if canvas.animFloor ~= floor then SketchDone() end
+	if canvas.animFloor ~= floor then
+		SketchDone()
+		SetZoom(1) -- and it is seen whole first
+	end
 	canvas.animFloor = floor
 	for _, a in ipairs(canvas.anim) do
 		if a.mark and not a.done then
@@ -1593,8 +1674,7 @@ local function DrawMap(sheet)
 	for i, mark in ipairs(sheet.marks or {}) do
 		local b = Mark(i)
 		b.name, b.note, b.go = mark.name, mark.note, mark.go
-		b:ClearAllPoints()
-		b:SetPoint("CENTER", canvas, "TOPLEFT", mark.x * sx + (mark.dx or 0), -mark.y * sy + (mark.dy or 0))
+		b.px, b.py, b.dx, b.dy = mark.x * sx, -mark.y * sy, mark.dx or 0, mark.dy or 0
 		b:SetAlpha(mark.alpha or 1)
 		b.icon:SetTexture(mark.icon or SKULL_ICON)
 		local size = ns.db.settings.markSize or 18
@@ -1610,7 +1690,11 @@ local function DrawMap(sheet)
 			end
 		end
 	end
-	for i = #(sheet.marks or {}) + 1, #canvas.marks do canvas.marks[i]:Hide() end
+	for i = #(sheet.marks or {}) + 1, #canvas.marks do
+		canvas.marks[i].px = nil
+		canvas.marks[i]:Hide()
+	end
+	PlaceMarks()
 	if #canvas.anim > 0 then canvas:SetScript("OnUpdate", SketchTick) end
 end
 
@@ -1754,6 +1838,7 @@ local function MapPage(lines, id, inst)
 	end
 	QuestMarks(id, shown.floor, shown.marks)
 	lines[#lines + 1] = { text = "", gap = 6, space = MAP_H, map = shown }
+	Faded(lines, "Roll the mouse wheel over the map to look closer; then drag it to move about, or right-click to see it whole.")
 
 	-- (not the place's own name, which the game gives its entrance, nor the
 	-- names the map is known to have no drawing for: floors.unplaced)
@@ -2265,13 +2350,13 @@ Page = function()
 		if line.map then
 			sheet = line.map
 			if not canvas then CreateCanvas() end
-			canvas:ClearAllPoints()
-			canvas:SetPoint("TOPLEFT", page.rows[i], "TOPLEFT", 0, -4)
+			canvas.view:ClearAllPoints()
+			canvas.view:SetPoint("TOPLEFT", page.rows[i], "TOPLEFT", 0, -4)
 			DrawMap(sheet)
-			canvas:Show()
+			canvas.view:Show()
 		end
 	end
-	if canvas and not sheet then canvas:Hide() end
+	if canvas and not sheet then canvas.view:Hide() end
 
 	if key ~= shownKey then
 		shownKey = key
