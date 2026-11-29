@@ -136,6 +136,28 @@ def classes(ref):
     return inside & ~rock & ~water, rock, water
 
 
+LIKE = 0.9   # a painting less like its layout than this is of something else (a right one is 0.99 or more)
+
+
+def like(img, floor, rock):
+    """How well a painting tells floor from rock where its layout has them: the share of the
+    pixels well inside either that lie on the right side of the lightness dividing the two,
+    floor and rock counted alike. 0.5 is no better than chance: now and then the painter
+    hands back a picture of something else altogether, which the mending below would take
+    for a painting a little off."""
+    lum = np.asarray(img, np.float32)[..., :3].mean(axis=2)
+
+    def sure(k):
+        return np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))) > 0
+    f, r = lum[sure(floor)], lum[sure(rock)]
+    if len(f) < 200 or len(r) < 200:
+        return 1.0
+    if np.median(f) <= np.median(r):
+        return 0.0
+    cut = (np.median(f) + np.median(r)) / 2
+    return float(((f > cut).mean() + (r < cut).mean()) / 2)
+
+
 def conform(img, ref):
     """(the painting put right, how much of it was wrong): where the painter gave a spot
     another kind than the layout has there (floor over a pillar, a pool that is not one),
@@ -285,6 +307,10 @@ def paint(slug):
             break
         dx, dy = offset(small(img), ref)
         img = moved(img, round(dx * BIG[0] / W), round(dy * BIG[1] / H))
+        floor, rock, _ = classes(ref)
+        if like(small(img), floor, rock) < LIKE:
+            print("!! Codex painted something else (%.2f like the layout); not used" % like(small(img), floor, rock))
+            continue
         fixed, off = conform(small(img), ref)
         img = carried(img, fixed)
         if best is None or off < best[0]:
@@ -391,6 +417,9 @@ def part(slug, box):
         if img is None:
             continue
         patch, dx, dy = slid(np.asarray(img.resize(size, Image.LANCZOS)), np.asarray(lay.crop(frame)))
+        if like(patch, floor, rock) < LIKE:
+            print("!! Codex painted something else (%.2f like the layout); not used" % like(patch, floor, rock))
+            continue
         patch = toned(patch.astype(np.float32), old[top:bottom, left:right], kinds)
         whole = old.copy()
         whole[top:bottom, left:right] = patch

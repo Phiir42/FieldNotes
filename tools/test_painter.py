@@ -121,6 +121,19 @@ with tempfile.TemporaryDirectory() as tmp:
                 check("a part off the sheet or too small is turned away", False)
             except ValueError:
                 pass
+        # A painter that hands back a picture of something else: it is not set into the painting
+        before = np.asarray(Image.open(raw).convert("RGB")).copy()
+
+        def other(prompt, pictures):
+            y, x = np.mgrid[0:sp.H, 0:sp.W]
+            return Image.fromarray(np.stack([(x * 7 + y * 3) % 256, (x * 2 + y * 5) % 256, (x + y) % 256], -1).astype(np.uint8))
+        c.ask = other
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            check("a picture of something else is not taken for a part", c.part("t", box) is False)
+        check("and says so", "something else" in said.getvalue())
+        check("and leaves the painting as it was", (np.asarray(Image.open(raw).convert("RGB")) == before).all())
+        c.ask = fake
         # A painting kept as large as it was painted stays so, whatever the desk does to it,
         # and is changed only where the desk changed it
         mm = sp.make_maps
