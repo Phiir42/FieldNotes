@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.15 – not yet released
+
+- Wailing Caverns, lower caverns: the wall is drawn evenly all round the
+  cave. On the west side of the Pit of Fangs the floor met the paper with
+  no rock between.
+
 ## 0.2.0-beta.14
 
 - The map can be looked at closer: roll the mouse wheel over it to bring
