@@ -53,7 +53,8 @@ MAP = {
                 "Hordemar City": [(498, 290), (560, 318), (630, 315), (670, 330)],
                 "Skitterweb Tunnels": [(625, 500), (625, 468), (580, 515), (655, 480)],
             },
-            "aliases": merge(OGRES, TROLLS, SPIDERS, {"Urok Doomhowl": "Tazz'Alor"}),
+            # (Voone's spawn point falls on the ogres' part of this sheet, which draws several levels at once)
+            "aliases": merge(OGRES, TROLLS, SPIDERS, {"Urok Doomhowl": "Tazz'Alor", "War Master Voone": "Tazz'Alor"}),
         },
         {
             "ref": "blackrock-spire-2",
@@ -106,7 +107,7 @@ MAP = {
                 "Bloodaxe Raider": "Bloodaxe Veteran", "Bloodaxe Worg": "Bloodaxe Veteran",
                 "Bloodaxe Evoker": "Bloodaxe Veteran", "Bloodaxe Summoner": "Bloodaxe Veteran",
                 "Bloodaxe Warmonger": "Bloodaxe Veteran", "Bloodaxe Worg Pup": "Bloodaxe Veteran",
-                "Quartermaster Zigris": "Bloodaxe Veteran", "Ghok Bashguud": "Bloodaxe Veteran",
+                "Quartermaster Zigris": "The Storehouse", "Ghok Bashguud": "Bloodaxe Veteran",
                 "Halycon": "Halycon's Lair", "Gizrul the Slavener": "Halycon's Lair",
                 "Halycons Lair": "Halycon's Lair",
                 "Overlord Wyrmthalak": "The Storehouse", "Spirestone Warlord": "The Storehouse",

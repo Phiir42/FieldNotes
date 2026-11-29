@@ -84,30 +84,27 @@ do
 	floor.areas[key("Blackfathom Tide Priestess")] = floor.areas[key("The Pool of Ask'ar")]
 	floor.areas[key("Blackfathom Oracle")] = floor.areas[key("The Pool of Ask'ar")]
 	floor.areas[key("Fallenroot Shadowstalker")] = floor.areas[key("The Pool of Ask'ar")]
-	floor.areas[key("Lady Sarevess")] = { mask = DIR .. "blackfathom-deeps-1-03", x = 255, y = 329, w = 161, h = 161 }
-	floor.areas[key("Lady Sarevess")].n = 3
-	floor.areas["#3"] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Ghamoo-ra")] = { mask = DIR .. "blackfathom-deeps-1-03", x = 255, y = 329, w = 161, h = 161 }
+	floor.areas[key("Ghamoo-ra")].n = 3
+	floor.areas["#3"] = floor.areas[key("Ghamoo-ra")]
 	floor.count = floor.count + 1
-	floor.areas[key("Aku'mai Fisher")] = floor.areas[key("Lady Sarevess")]
-	floor.areas[key("Domina")] = floor.areas[key("Lady Sarevess")]
-	floor.areas[key("Gelihast")] = { mask = DIR .. "blackfathom-deeps-1-04", x = 65, y = 200, w = 213, h = 153 }
-	floor.areas[key("Gelihast")].n = 4
-	floor.areas["#4"] = floor.areas[key("Gelihast")]
+	floor.areas[key("Aku'mai Fisher")] = floor.areas[key("Ghamoo-ra")]
+	floor.areas[key("Domina")] = floor.areas[key("Ghamoo-ra")]
+	floor.areas[key("Lady Sarevess")] = { mask = DIR .. "blackfathom-deeps-1-04", x = 65, y = 200, w = 213, h = 153 }
+	floor.areas[key("Lady Sarevess")].n = 4
+	floor.areas["#4"] = floor.areas[key("Lady Sarevess")]
 	floor.count = floor.count + 1
-	floor.areas[key("Shrine of Gelihast")] = floor.areas[key("Gelihast")]
-	floor.areas[key("Murkshallow Softshell")] = floor.areas[key("Gelihast")]
-	floor.areas[key("Blindlight Muckdweller")] = floor.areas[key("Gelihast")]
-	floor.areas[key("Blindlight Oracle")] = floor.areas[key("Gelihast")]
-	floor.areas[key("Subjugator Kor'ul")] = floor.areas[key("Gelihast")]
-	floor.areas[key("Ghamoo-ra")] = { mask = DIR .. "blackfathom-deeps-1-05", x = 442, y = 293, w = 256, h = 364 }
-	floor.areas[key("Ghamoo-ra")].n = 5
-	floor.areas["#5"] = floor.areas[key("Ghamoo-ra")]
+	floor.areas[key("Shrine of Gelihast")] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Murkshallow Softshell")] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Blindlight Muckdweller")] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Blindlight Oracle")] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Subjugator Kor'ul")] = floor.areas[key("Lady Sarevess")]
+	floor.areas[key("Gelihast")] = { mask = DIR .. "blackfathom-deeps-1-05", x = 442, y = 293, w = 256, h = 364 }
+	floor.areas[key("Gelihast")].n = 5
+	floor.areas["#5"] = floor.areas[key("Gelihast")]
 	floor.count = floor.count + 1
-	floor.areas[key("Twilight Acolyte")] = floor.areas[key("Ghamoo-ra")]
-	floor.areas[key("Fallenroot Hellcaller")] = floor.areas[key("Ghamoo-ra")]
-	floor.areas[key("Ghamoo-ra")] = floor.areas["#3"]
-	floor.areas[key("Lady Sarevess")] = floor.areas["#4"]
-	floor.areas[key("Gelihast")] = floor.areas["#5"]
+	floor.areas[key("Twilight Acolyte")] = floor.areas[key("Gelihast")]
+	floor.areas[key("Fallenroot Hellcaller")] = floor.areas[key("Gelihast")]
 	floor.areas[key("Geilhast")] = floor.areas["#5"]
 	floor.bosses = { { name = "Ghamoo-ra", x = 334, y = 405 }, { name = "Lady Sarevess", x = 113, y = 265 }, { name = "Gelihast", x = 544, y = 380 }, { name = "Geilhast", x = 544, y = 380 } }
 	floor.places = { [key("Argent Guard Thaelrid")] = { { 208, 503 } }, [key("Blackfathom Myrmidon")] = { { 320, 507 } }, [key("Blackfathom Sea Witch")] = { { 391, 486 } }, [key("Fallenroot Shadowstalker")] = { { 539, 595 } }, [key("Pitted Iron Chest")] = { { 330, 275 } } }
@@ -125,11 +122,11 @@ do
 	floor.count = floor.count + 1
 	floor.areas[key("Fallenroot Rogue")] = floor.areas[key("Fallenroot Satyr")]
 	floor.areas[key("Twilight Reaver")] = floor.areas[key("Fallenroot Satyr")]
+	floor.areas[key("Lorgus Jett")] = floor.areas[key("Fallenroot Satyr")]
 	floor.areas[key("Moonshrine Ruins")] = { mask = DIR .. "blackfathom-deeps-2-02", x = 249, y = 327, w = 274, h = 307 }
 	floor.areas[key("Moonshrine Ruins")].n = 2
 	floor.areas["#2"] = floor.areas[key("Moonshrine Ruins")]
 	floor.count = floor.count + 1
-	floor.areas[key("Lorgus Jett")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Aquamancer")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Loreseeker")] = floor.areas[key("Moonshrine Ruins")]
 	floor.areas[key("Twilight Shadowmage")] = floor.areas[key("Moonshrine Ruins")]
@@ -154,7 +151,6 @@ do
 	floor.areas[key("Aku'mai Servant")] = floor.areas[key("Aku'mai's Lair")]
 	floor.areas[key("Morridune")] = floor.areas[key("Aku'mai's Lair")]
 	floor.areas[key("Baron Aquanis")] = floor.areas["#2"]
-	floor.areas[key("Lorgus Jett")] = floor.areas["#1"]
 	floor.bosses = { { name = "Baron Aquanis", x = 415, y = 504 }, { name = "Aku'mai", x = 857, y = 577 }, { name = "Lorgus Jett", x = 389, y = 134 }, { name = "Twilight Lord Kelris", x = 520, y = 545 } }
 	floor.places = { [key("Fallenroot Hellcaller")] = { { 360, 325 } }, [key("Fathom Stone")] = { { 415, 504 } }, [key("Lorgus Jett")] = { { 389, 134 }, { 442, 156 }, { 355, 323 }, { 339, 483 } }, [key("Twilight Acolyte")] = { { 395, 402 }, { 441, 434 } }, [key("Twilight Aquamancer")] = { { 406, 522 } }, [key("Twilight Elementalist")] = { { 485, 512 }, { 466, 545 }, { 493, 561 } }, [key("Twilight Lord Kelris")] = { { 520, 545 } }, [key("Twilight Loreseeker")] = { { 411, 526 } }, [key("Twilight Shadowmage")] = { { 466, 523 }, { 494, 546 }, { 502, 578 }, { 527, 506 } } }
 	floor.path = true
@@ -356,13 +352,13 @@ do
 	floor.areas[key("Spirestone Battle Mage")] = floor.areas[key("Tazz'Alor")]
 	floor.areas[key("Spirestone Lord Magus")] = floor.areas[key("Tazz'Alor")]
 	floor.areas[key("Tazzalor")] = floor.areas[key("Tazz'Alor")]
+	floor.areas[key("War Master Voone")] = floor.areas[key("Tazz'Alor")]
 	floor.areas[key("Urok Doomhowl")] = floor.areas[key("Tazz'Alor")]
 	floor.areas[key("Hordemar City")] = { mask = DIR .. "blackrock-spire-1-02", x = 202, y = 34, w = 626, h = 362 }
 	floor.areas[key("Hordemar City")].n = 2
 	floor.areas["#2"] = floor.areas[key("Hordemar City")]
 	floor.count = floor.count + 1
 	floor.areas[key("Shadow Hunter Vosh'gajin")] = floor.areas[key("Hordemar City")]
-	floor.areas[key("War Master Voone")] = floor.areas[key("Hordemar City")]
 	floor.areas[key("Smolderthorn Mystic")] = floor.areas[key("Hordemar City")]
 	floor.areas[key("Smolderthorn Shadow Priest")] = floor.areas[key("Hordemar City")]
 	floor.areas[key("Smolderthorn Berserker")] = floor.areas[key("Hordemar City")]
@@ -381,7 +377,6 @@ do
 	floor.areas[key("Spire Spiderling")] = floor.areas[key("Skitterweb Tunnels")]
 	floor.areas[key("Crystal Fang")] = floor.areas[key("Skitterweb Tunnels")]
 	floor.areas[key("Spire Scorpid")] = floor.areas[key("Skitterweb Tunnels")]
-	floor.areas[key("War Master Voone")] = floor.areas["#1"]
 	floor.bosses = { { name = "War Master Voone", x = 526, y = 364 } }
 	floor.places = { [key("Awbee")] = { { 487, 264 } }, [key("Bijou")] = { { 635, 357 } }, [key("Bijou's Belongings")] = { { 505, 410 } }, [key("Blackhand Assassin")] = { { 448, 301 }, { 398, 353 }, { 524, 298 }, { 569, 310 }, { 554, 230 } }, [key("Blackhand Summoner")] = { { 396, 104 } }, [key("Bloodaxe Evoker")] = { { 393, 413 } }, [key("Bloodaxe Veteran")] = { { 354, 499 } }, [key("Bloodaxe Warmonger")] = { { 483, 534 } }, [key("Bloodaxe Worg Pup")] = { { 380, 565 } }, [key("Fifth Mosh'aru Tablet")] = { { 557, 489 } }, [key("Firebrand Darkweaver")] = { { 525, 437 } }, [key("Firebrand Dreadweaver")] = { { 576, 524 } }, [key("Firebrand Grunt")] = { { 523, 440 } }, [key("Firebrand Legionnaire")] = { { 535, 444 }, { 572, 505 } }, [key("Firebrand Pyromancer")] = { { 572, 521 } }, [key("Halycon")] = { { 394, 563 } }, [key("Highlord Omokk")] = { { 352, 370 } }, [key("Lord Valthalak")] = { { 618, 293 } }, [key("Mor Grayhoof")] = { { 526, 362 } }, [key("Mother Smolderweb")] = { { 651, 497 } }, [key("Overlord Wyrmthalak")] = { { 561, 369 } }, [key("Pyroguard Emberseer")] = { { 304, 181 } }, [key("Rage Talon Dragon Guard")] = { { 569, 239 }, { 549, 157 }, { 497, 313 }, { 567, 332 } }, [key("Rage Talon Dragonspawn")] = { { 372, 189 } }, [key("Rage Talon Fire Tongue")] = { { 520, 326 } }, [key("Sixth Mosh'aru Tablet")] = { { 539, 356 } }, [key("Smolderthorn Shadow Hunter")] = { { 596, 431 } }, [key("Smolderthorn Witch Doctor")] = { { 526, 409 }, { 663, 390 }, { 665, 428 }, { 599, 393 }, { 552, 381 } }, [key("Spire Spider Egg")] = { { 602, 459 } }, [key("The Beast")] = { { 638, 245 } }, [key("War Master Voone")] = { { 530, 355 } }, [key("Warosh")] = { { 433, 294 } } }
 	ns.Maps[229][1] = floor
@@ -523,7 +518,6 @@ do
 	floor.areas[key("Bloodaxe Summoner")] = floor.areas[key("Bloodaxe Veteran")]
 	floor.areas[key("Bloodaxe Warmonger")] = floor.areas[key("Bloodaxe Veteran")]
 	floor.areas[key("Bloodaxe Worg Pup")] = floor.areas[key("Bloodaxe Veteran")]
-	floor.areas[key("Quartermaster Zigris")] = floor.areas[key("Bloodaxe Veteran")]
 	floor.areas[key("Ghok Bashguud")] = floor.areas[key("Bloodaxe Veteran")]
 	floor.areas[key("Halycon's Lair")] = { mask = DIR .. "blackrock-spire-5-02", x = 115, y = 473, w = 343, h = 171 }
 	floor.areas[key("Halycon's Lair")].n = 2
@@ -536,11 +530,11 @@ do
 	floor.areas[key("The Storehouse")].n = 3
 	floor.areas["#3"] = floor.areas[key("The Storehouse")]
 	floor.count = floor.count + 1
+	floor.areas[key("Quartermaster Zigris")] = floor.areas[key("The Storehouse")]
 	floor.areas[key("Overlord Wyrmthalak")] = floor.areas[key("The Storehouse")]
 	floor.areas[key("Spirestone Warlord")] = floor.areas[key("The Storehouse")]
 	floor.areas[key("Smolderthorn Berserker")] = floor.areas[key("The Storehouse")]
 	floor.areas[key("Burning Felguard")] = floor.areas[key("The Storehouse")]
-	floor.areas[key("Quartermaster Zigris")] = floor.areas["#3"]
 	floor.bosses = { { name = "Quartermaster Zigris", x = 541, y = 564 }, { name = "Gizrul the Slavener", x = 396, y = 530 }, { name = "Halycon", x = 381, y = 561 } }
 	floor.places = { [key("Scarshield Legionnaire")] = { { 412, 242 } } }
 	ns.Maps[229][5] = floor
@@ -927,16 +921,15 @@ do
 	floor.areas["#3"] = floor.areas[key("Mr. Smite")]
 	floor.count = floor.count + 1
 	floor.areas[key("Defias Blackguard")] = floor.areas[key("Mr. Smite")]
-	floor.areas[key("Captain Greenskin")] = { mask = DIR .. "deadmines-2-04", x = 564, y = 5, w = 252, h = 439 }
-	floor.areas[key("Captain Greenskin")].n = 4
-	floor.areas["#4"] = floor.areas[key("Captain Greenskin")]
+	floor.areas[key("Cookie")] = { mask = DIR .. "deadmines-2-04", x = 564, y = 5, w = 252, h = 439 }
+	floor.areas[key("Cookie")].n = 4
+	floor.areas["#4"] = floor.areas[key("Cookie")]
 	floor.count = floor.count + 1
-	floor.areas[key("Cookie")] = floor.areas[key("Captain Greenskin")]
 	floor.areas[key("Edwin VanCleef")] = { mask = DIR .. "deadmines-2-05", x = 547, y = 179, w = 127, h = 184 }
 	floor.areas[key("Edwin VanCleef")].n = 5
 	floor.areas["#5"] = floor.areas[key("Edwin VanCleef")]
 	floor.count = floor.count + 1
-	floor.areas[key("Captain Greenskin")] = floor.areas["#5"]
+	floor.areas[key("Captain Greenskin")] = floor.areas[key("Edwin VanCleef")]
 	floor.bosses = { { name = "Gilnid", x = 125, y = 507 }, { name = "Captain Greenskin", x = 609, y = 250 }, { name = "Mr. Smite", x = 553, y = 169 }, { name = "Cookie", x = 678, y = 268 }, { name = "Edwin VanCleef", x = 609, y = 300 } }
 	floor.places = { [key("Defias Pirate")] = { { 548, 393 } }, [key("Defias Squallshaper")] = { { 548, 393 } }, [key("Defias Strip Miner")] = { { 193, 344 } }, [key("Edwin VanCleef")] = { { 607, 307 } } }
 	floor.path = true
@@ -1002,15 +995,15 @@ do
 	floor.count = floor.count + 1
 	floor.areas[key("Petrified Treant")] = floor.areas[key("Capital Gardens")]
 	floor.areas[key("Petrified Guardian")] = floor.areas[key("Capital Gardens")]
-	floor.areas[key("Tendris Warpwood")] = { mask = DIR .. "dire-maul-2-02", x = 95, y = 24, w = 475, h = 624 }
-	floor.areas[key("Tendris Warpwood")].n = 2
-	floor.areas["#2"] = floor.areas[key("Tendris Warpwood")]
+	floor.areas[key("Ironbark Protector")] = { mask = DIR .. "dire-maul-2-02", x = 95, y = 24, w = 475, h = 624 }
+	floor.areas[key("Ironbark Protector")].n = 2
+	floor.areas["#2"] = floor.areas[key("Ironbark Protector")]
 	floor.count = floor.count + 1
-	floor.areas[key("Ironbark Protector")] = floor.areas[key("Tendris Warpwood")]
 	floor.areas[key("Court of the Highborne")] = { mask = DIR .. "dire-maul-2-03", x = 208, y = 134, w = 291, h = 403 }
 	floor.areas[key("Court of the Highborne")].n = 3
 	floor.areas["#3"] = floor.areas[key("Court of the Highborne")]
 	floor.count = floor.count + 1
+	floor.areas[key("Tendris Warpwood")] = floor.areas[key("Court of the Highborne")]
 	floor.areas[key("Magister Kalendris")] = floor.areas[key("Court of the Highborne")]
 	floor.areas[key("Eldreth Apparition")] = floor.areas[key("Court of the Highborne")]
 	floor.areas[key("Eldreth Spectre")] = floor.areas[key("Court of the Highborne")]
@@ -1023,7 +1016,6 @@ do
 	floor.areas[key("Skeletal Highborne")] = floor.areas[key("Court of the Highborne")]
 	floor.areas[key("Dire Maul Crystal Totem")] = floor.areas["#1"]
 	floor.areas[key("Illyanna Ravenoak")] = floor.areas["#2"]
-	floor.areas[key("Tendris Warpwood")] = floor.areas["#3"]
 	floor.bosses = { { name = "Illyanna Ravenoak", x = 204, y = 519 }, { name = "Tendris Warpwood", x = 337, y = 359 } }
 	floor.places = { [key("Shen'dralar Ancient")] = { { 485, 359 } } }
 	ns.Maps[429][2] = floor
@@ -1550,21 +1542,21 @@ do
 	floor.areas[key("Shazzrah")].n = 5
 	floor.areas["#5"] = floor.areas[key("Shazzrah")]
 	floor.count = floor.count + 1
-	floor.areas[key("Majordomo Executus")] = floor.areas[key("Shazzrah")]
+	floor.areas[key("Baron Geddon")] = floor.areas[key("Shazzrah")]
 	floor.areas[key("Flamewaker Healer")] = floor.areas[key("Shazzrah")]
 	floor.areas[key("Flamewaker Elite")] = floor.areas[key("Shazzrah")]
-	floor.areas[key("Baron Geddon")] = { mask = DIR .. "molten-core-1-06", x = 565, y = 268, w = 256, h = 279 }
-	floor.areas[key("Baron Geddon")].n = 6
-	floor.areas["#6"] = floor.areas[key("Baron Geddon")]
-	floor.areas[key("Baron Geddon")].g = 3
+	floor.areas[key("Golemagg the Incinerator")] = { mask = DIR .. "molten-core-1-06", x = 565, y = 268, w = 256, h = 279 }
+	floor.areas[key("Golemagg the Incinerator")].n = 6
+	floor.areas["#6"] = floor.areas[key("Golemagg the Incinerator")]
+	floor.areas[key("Golemagg the Incinerator")].g = 3
 	floor.count = floor.count + 1
-	floor.areas[key("Core Rager")] = floor.areas[key("Baron Geddon")]
-	floor.areas[key("Golemagg the Incinerator")] = { mask = DIR .. "molten-core-1-07", x = 735, y = 332, w = 181, h = 199 }
-	floor.areas[key("Golemagg the Incinerator")].n = 7
-	floor.areas["#7"] = floor.areas[key("Golemagg the Incinerator")]
-	floor.areas[key("Golemagg the Incinerator")].g = 4
-	floor.count = floor.count + 1
+	floor.areas[key("Core Rager")] = floor.areas[key("Golemagg the Incinerator")]
 	floor.areas[key("Golemagg")] = floor.areas[key("Golemagg the Incinerator")]
+	floor.areas[key("Majordomo Executus")] = { mask = DIR .. "molten-core-1-07", x = 735, y = 332, w = 181, h = 199 }
+	floor.areas[key("Majordomo Executus")].n = 7
+	floor.areas["#7"] = floor.areas[key("Majordomo Executus")]
+	floor.areas[key("Majordomo Executus")].g = 4
+	floor.count = floor.count + 1
 	floor.areas[key("Sulfuron Harbinger")] = { mask = DIR .. "molten-core-1-08", x = 603, y = 470, w = 277, h = 174 }
 	floor.areas[key("Sulfuron Harbinger")].n = 8
 	floor.areas["#8"] = floor.areas[key("Sulfuron Harbinger")]
@@ -1581,9 +1573,6 @@ do
 	floor.areas[key("Ragnaros Lair")] = floor.areas[key("Ragnaros' Lair")]
 	floor.areas[key("Son of Flame")] = floor.areas[key("Ragnaros' Lair")]
 	floor.areas[key("Flame Imp")] = floor.areas["#2"]
-	floor.areas[key("Baron Geddon")] = floor.areas["#5"]
-	floor.areas[key("Golemagg the Incinerator")] = floor.areas["#6"]
-	floor.areas[key("Majordomo Executus")] = floor.areas["#7"]
 	floor.bosses = { { name = "Lucifron", x = 660, y = 250 }, { name = "Magmadar", x = 696, y = 158 }, { name = "Gehennas", x = 332, y = 324 }, { name = "Garr", x = 316, y = 461 }, { name = "Shazzrah", x = 560, y = 570 }, { name = "Baron Geddon", x = 525, y = 519 }, { name = "Sulfuron Harbinger", x = 830, y = 551 }, { name = "Golemagg the Incinerator", x = 690, y = 385 }, { name = "Majordomo Executus", x = 843, y = 436 }, { name = "Ragnaros", x = 563, y = 357 } }
 	floor.places = { [key("Ancient Core Hound")] = { { 512, 575 } }, [key("Baron Geddon")] = { { 674, 440 } }, [key("Firelord")] = { { 417, 92 } }, [key("Garr")] = { { 291, 494 } }, [key("Gehennas")] = { { 329, 321 } }, [key("Lava Annihilator")] = { { 417, 92 } }, [key("Lava Elemental")] = { { 680, 326 } }, [key("Lava Surger")] = { { 548, 328 } }, [key("Lucifron")] = { { 653, 240 } }, [key("Molten Giant")] = { { 357, 274 } }, [key("Shazzrah")] = { { 530, 570 } }, [key("Sulfuron Harbinger")] = { { 831, 556 } } }
 	floor.path = true
@@ -2118,74 +2107,67 @@ do
 	floor.uimap = 301
 	floor.decor = { mask = DIR .. "razorfen-kraul-1-decor", x = 54, y = 4, w = 762, h = 657 }
 	floor.start = { mask = DIR .. "razorfen-kraul-1-start", x = 600, y = 485, w = 178, h = 135 }
-	floor.areas[key("Roogug")] = { mask = DIR .. "razorfen-kraul-1-01", x = 474, y = 275, w = 438, h = 304 }
-	floor.areas[key("Roogug")].n = 1
-	floor.areas["#1"] = floor.areas[key("Roogug")]
+	floor.areas[key("Aggem Thorncurse")] = { mask = DIR .. "razorfen-kraul-1-01", x = 474, y = 275, w = 438, h = 304 }
+	floor.areas[key("Aggem Thorncurse")].n = 1
+	floor.areas["#1"] = floor.areas[key("Aggem Thorncurse")]
 	floor.count = floor.count + 1
-	floor.areas[key("Razorfen Warrior")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Geomancer")] = floor.areas[key("Roogug")]
-	floor.areas[key("Stone Rumbler")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Defender")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Servitor")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Quilguard")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Warden")] = floor.areas[key("Roogug")]
-	floor.areas[key("Death's Head Priest")] = floor.areas[key("Roogug")]
-	floor.areas[key("Agam'ar")] = floor.areas[key("Roogug")]
-	floor.areas[key("Death's Head Seer")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Handler")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Dustweaver")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Groundshaker")] = floor.areas[key("Roogug")]
-	floor.areas[key("Razorfen Beast Trainer")] = floor.areas[key("Roogug")]
-	floor.areas[key("Rotting Agam'ar")] = floor.areas[key("Roogug")]
-	floor.areas[key("Raging Agam'ar")] = floor.areas[key("Roogug")]
-	floor.areas[key("Blood of Agamaggan")] = floor.areas[key("Roogug")]
-	floor.areas[key("Death's Head Adept")] = floor.areas[key("Roogug")]
-	floor.areas[key("Charlga Razorflank")] = { mask = DIR .. "razorfen-kraul-1-02", x = 673, y = 59, w = 271, h = 299 }
-	floor.areas[key("Charlga Razorflank")].n = 2
-	floor.areas["#2"] = floor.areas[key("Charlga Razorflank")]
+	floor.areas[key("Razorfen Warrior")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Geomancer")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Stone Rumbler")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Defender")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Servitor")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Quilguard")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Warden")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Death's Head Priest")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Agam'ar")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Death's Head Seer")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Handler")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Dustweaver")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Groundshaker")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Beast Trainer")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Rotting Agam'ar")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Raging Agam'ar")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Blood of Agamaggan")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Death's Head Adept")] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Death Speaker Jargba")] = { mask = DIR .. "razorfen-kraul-1-02", x = 673, y = 59, w = 271, h = 299 }
+	floor.areas[key("Death Speaker Jargba")].n = 2
+	floor.areas["#2"] = floor.areas[key("Death Speaker Jargba")]
 	floor.count = floor.count + 1
-	floor.areas[key("Razorfen Totemic")] = floor.areas[key("Charlga Razorflank")]
-	floor.areas[key("Razorfen Beastmaster")] = floor.areas[key("Charlga Razorflank")]
-	floor.areas[key("Razorfen Spearhide")] = floor.areas[key("Charlga Razorflank")]
-	floor.areas[key("Razorfen Stalker")] = floor.areas[key("Charlga Razorflank")]
-	floor.areas[key("Death's Head Acolyte")] = floor.areas[key("Charlga Razorflank")]
-	floor.areas[key("Aggem Thorncurse")] = { mask = DIR .. "razorfen-kraul-1-03", x = 501, y = 96, w = 271, h = 340 }
-	floor.areas[key("Aggem Thorncurse")].n = 3
-	floor.areas["#3"] = floor.areas[key("Aggem Thorncurse")]
+	floor.areas[key("Razorfen Totemic")] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Razorfen Beastmaster")] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Razorfen Spearhide")] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Razorfen Stalker")] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Death's Head Acolyte")] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Roogug")] = { mask = DIR .. "razorfen-kraul-1-03", x = 501, y = 96, w = 271, h = 340 }
+	floor.areas[key("Roogug")].n = 3
+	floor.areas["#3"] = floor.areas[key("Roogug")]
 	floor.count = floor.count + 1
-	floor.areas[key("Death's Head Sage")] = floor.areas[key("Aggem Thorncurse")]
-	floor.areas[key("Quilguard Champion")] = floor.areas[key("Aggem Thorncurse")]
-	floor.areas[key("Razorfen Earthbreaker")] = floor.areas[key("Aggem Thorncurse")]
-	floor.areas[key("Death Speaker Jargba")] = { mask = DIR .. "razorfen-kraul-1-04", x = 337, y = 167, w = 255, h = 424 }
-	floor.areas[key("Death Speaker Jargba")].n = 4
-	floor.areas["#4"] = floor.areas[key("Death Speaker Jargba")]
+	floor.areas[key("Death's Head Sage")] = floor.areas[key("Roogug")]
+	floor.areas[key("Quilguard Champion")] = floor.areas[key("Roogug")]
+	floor.areas[key("Razorfen Earthbreaker")] = floor.areas[key("Roogug")]
+	floor.areas[key("Overlord Ramtusk")] = floor.areas[key("Roogug")]
+	floor.areas[key("Earthcaller Halmgar")] = { mask = DIR .. "razorfen-kraul-1-04", x = 337, y = 167, w = 255, h = 424 }
+	floor.areas[key("Earthcaller Halmgar")].n = 4
+	floor.areas["#4"] = floor.areas[key("Earthcaller Halmgar")]
 	floor.count = floor.count + 1
-	floor.areas[key("Tamed Hyena")] = floor.areas[key("Death Speaker Jargba")]
-	floor.areas[key("Ward Guardian")] = floor.areas[key("Death Speaker Jargba")]
-	floor.areas[key("Death's Head Ward Keeper")] = floor.areas[key("Death Speaker Jargba")]
-	floor.areas[key("Earthcaller Halmgar")] = floor.areas[key("Death Speaker Jargba")]
-	floor.areas[key("Agathelos the Raging")] = { mask = DIR .. "razorfen-kraul-1-05", x = 29, y = 160, w = 215, h = 303 }
-	floor.areas[key("Agathelos the Raging")].n = 5
-	floor.areas["#5"] = floor.areas[key("Agathelos the Raging")]
+	floor.areas[key("Tamed Hyena")] = floor.areas[key("Earthcaller Halmgar")]
+	floor.areas[key("Ward Guardian")] = floor.areas[key("Earthcaller Halmgar")]
+	floor.areas[key("Death's Head Ward Keeper")] = floor.areas[key("Earthcaller Halmgar")]
+	floor.areas[key("Blind Hunter")] = { mask = DIR .. "razorfen-kraul-1-05", x = 29, y = 160, w = 215, h = 303 }
+	floor.areas[key("Blind Hunter")].n = 5
+	floor.areas["#5"] = floor.areas[key("Blind Hunter")]
 	floor.count = floor.count + 1
-	floor.areas[key("Kraul Bat")] = floor.areas[key("Agathelos the Raging")]
-	floor.areas[key("Greater Kraul Bat")] = floor.areas[key("Agathelos the Raging")]
-	floor.areas[key("Blind Hunter")] = { mask = DIR .. "razorfen-kraul-1-06", x = 9, y = 345, w = 180, h = 284 }
-	floor.areas[key("Blind Hunter")].n = 6
-	floor.areas["#6"] = floor.areas[key("Blind Hunter")]
+	floor.areas[key("Kraul Bat")] = floor.areas[key("Blind Hunter")]
+	floor.areas[key("Greater Kraul Bat")] = floor.areas[key("Blind Hunter")]
+	floor.areas[key("Agathelos the Raging")] = { mask = DIR .. "razorfen-kraul-1-06", x = 9, y = 345, w = 180, h = 284 }
+	floor.areas[key("Agathelos the Raging")].n = 6
+	floor.areas["#6"] = floor.areas[key("Agathelos the Raging")]
 	floor.count = floor.count + 1
-	floor.areas[key("Overlord Ramtusk")] = { mask = DIR .. "razorfen-kraul-1-07", x = 148, y = 47, w = 287, h = 543 }
-	floor.areas[key("Overlord Ramtusk")].n = 7
-	floor.areas["#7"] = floor.areas[key("Overlord Ramtusk")]
+	floor.areas[key("Charlga Razorflank")] = { mask = DIR .. "razorfen-kraul-1-07", x = 148, y = 47, w = 287, h = 543 }
+	floor.areas[key("Charlga Razorflank")].n = 7
+	floor.areas["#7"] = floor.areas[key("Charlga Razorflank")]
 	floor.count = floor.count + 1
-	floor.areas[key("Wind Howler")] = floor.areas[key("Overlord Ramtusk")]
-	floor.areas[key("Blind Hunter")] = floor.areas["#5"]
-	floor.areas[key("Roogug")] = floor.areas["#3"]
-	floor.areas[key("Aggem Thorncurse")] = floor.areas["#1"]
-	floor.areas[key("Agathelos the Raging")] = floor.areas["#6"]
-	floor.areas[key("Charlga Razorflank")] = floor.areas["#7"]
-	floor.areas[key("Death Speaker Jargba")] = floor.areas["#2"]
-	floor.areas[key("Overlord Ramtusk")] = floor.areas["#3"]
+	floor.areas[key("Wind Howler")] = floor.areas[key("Charlga Razorflank")]
 	floor.bosses = { { name = "Roogug", x = 649, y = 281 }, { name = "Aggem Thorncurse", x = 807, y = 346 }, { name = "Agathelos the Raging", x = 79, y = 455 }, { name = "Charlga Razorflank", x = 220, y = 208 }, { name = "Death Speaker Jargba", x = 881, y = 277 }, { name = "Overlord Ramtusk", x = 570, y = 199 } }
 	floor.places = { [key("Blueleaf Tuber")] = { { 505, 259 } }, [key("Charlga Razorflank")] = { { 265, 217 } }, [key("Death's Head Adept")] = { { 692, 323 } }, [key("Greater Kraul Bat")] = { { 95, 309 } }, [key("Heralath Fallowbrook")] = { { 367, 222 } }, [key("Kraul Bat")] = { { 128, 270 } }, [key("Quilguard Champion")] = { { 424, 351 } }, [key("Razorfen Defender")] = { { 752, 289 } }, [key("Razorfen Quilguard")] = { { 719, 430 }, { 627, 469 }, { 666, 465 }, { 561, 474 }, { 558, 416 } }, [key("Willix the Importer")] = { { 364, 211 } } }
 	floor.path = true
@@ -2542,8 +2524,8 @@ do
 	floor.areas[key("Hall of Secrets")].n = 4
 	floor.areas["#4"] = floor.areas[key("Hall of Secrets")]
 	floor.count = floor.count + 1
-	floor.areas[key("Instructor Malicia")] = floor.areas[key("Hall of Secrets")]
 	floor.areas[key("Spectral Teacher")] = floor.areas[key("Hall of Secrets")]
+	floor.areas[key("Lorekeeper Polkelt")] = floor.areas[key("Hall of Secrets")]
 	floor.areas[key("Hall of the Damned")] = { mask = DIR .. "scholomance-3-05", x = 762, y = 220, w = 234, h = 197 }
 	floor.areas[key("Hall of the Damned")].n = 5
 	floor.areas["#5"] = floor.areas[key("Hall of the Damned")]
@@ -2553,10 +2535,8 @@ do
 	floor.areas[key("The Coven")].n = 6
 	floor.areas["#6"] = floor.areas[key("The Coven")]
 	floor.count = floor.count + 1
-	floor.areas[key("Lorekeeper Polkelt")] = floor.areas[key("The Coven")]
+	floor.areas[key("Instructor Malicia")] = floor.areas[key("The Coven")]
 	floor.areas[key("Diseased Ghoul")] = floor.areas[key("The Coven")]
-	floor.areas[key("Instructor Malicia")] = floor.areas["#6"]
-	floor.areas[key("Lorekeeper Polkelt")] = floor.areas["#4"]
 	floor.bosses = { { name = "Doctor Theolen Krastinov", x = 889, y = 307 }, { name = "Instructor Malicia", x = 727, y = 470 }, { name = "Lorekeeper Polkelt", x = 724, y = 148 }, { name = "Jandice Barov", x = 544, y = 97 } }
 	floor.places = { [key("Doctor Theolen Krastinov")] = { { 957, 307 } }, [key("Instructor Malicia")] = { { 729, 540 } }, [key("Jandice Barov")] = { { 544, 97 } }, [key("Lady Illucia Barov")] = { { 722, 102 } }, [key("Remains of Eva Sarkhoff")] = { { 905, 271 } }, [key("Remains of Lucien Sarkhoff")] = { { 922, 348 } }, [key("Risen Bonewarder")] = { { 717, 146 }, { 724, 197 } }, [key("The Deed to Caer Darrow")] = { { 946, 299 } } }
 	ns.Maps[289][3] = floor
@@ -2685,25 +2665,26 @@ do
 	local floor = { cols = 4, tiles = { 448298, 448302, 448303, 448304, 448305, 448306, 448307, 448308, 448309, 448299, 448300, 448301 }, areas = {}, count = 0 }
 	floor.uimap = 316
 	floor.decor = { mask = DIR .. "shadowfang-keep-3-decor", x = 28, y = 1, w = 924, h = 373 }
-	floor.areas[key("Odo the Blindwatcher")] = { mask = DIR .. "shadowfang-keep-3-01", x = 450, y = 322, w = 302, h = 346 }
-	floor.areas[key("Odo the Blindwatcher")].n = 1
-	floor.areas["#1"] = floor.areas[key("Odo the Blindwatcher")]
+	floor.areas[key("Wailing Guardsman")] = { mask = DIR .. "shadowfang-keep-3-01", x = 198, y = 455, w = 359, h = 195 }
+	floor.areas[key("Wailing Guardsman")].n = 1
+	floor.areas["#1"] = floor.areas[key("Wailing Guardsman")]
 	floor.count = floor.count + 1
-	floor.areas[key("The Wall Walk")] = { mask = DIR .. "shadowfang-keep-3-02", x = 377, y = 192, w = 447, h = 339 }
-	floor.areas[key("The Wall Walk")].n = 2
-	floor.areas["#2"] = floor.areas[key("The Wall Walk")]
+	floor.areas[key("Odo the Blindwatcher")] = { mask = DIR .. "shadowfang-keep-3-02", x = 450, y = 322, w = 302, h = 346 }
+	floor.areas[key("Odo the Blindwatcher")].n = 2
+	floor.areas["#2"] = floor.areas[key("Odo the Blindwatcher")]
+	floor.count = floor.count + 1
+	floor.areas[key("The Wall Walk")] = { mask = DIR .. "shadowfang-keep-3-03", x = 377, y = 192, w = 447, h = 339 }
+	floor.areas[key("The Wall Walk")].n = 3
+	floor.areas["#3"] = floor.areas[key("The Wall Walk")]
 	floor.count = floor.count + 1
 	floor.areas[key("Wall Walk")] = floor.areas[key("The Wall Walk")]
+	floor.areas[key("Deathsworn Captain")] = floor.areas[key("The Wall Walk")]
 	floor.areas[key("Vile Bat")] = floor.areas[key("The Wall Walk")]
 	floor.areas[key("Blood Seeker")] = floor.areas[key("The Wall Walk")]
 	floor.areas[key("Tormented Officer")] = floor.areas[key("The Wall Walk")]
-	floor.areas[key("Shadowfang Ragetooth")] = { mask = DIR .. "shadowfang-keep-3-03", x = 256, y = 0, w = 410, h = 299 }
-	floor.areas[key("Shadowfang Ragetooth")].n = 3
-	floor.areas["#3"] = floor.areas[key("Shadowfang Ragetooth")]
-	floor.count = floor.count + 1
-	floor.areas[key("Deathsworn Captain")] = { mask = DIR .. "shadowfang-keep-3-04", x = 198, y = 455, w = 359, h = 195 }
-	floor.areas[key("Deathsworn Captain")].n = 4
-	floor.areas["#4"] = floor.areas[key("Deathsworn Captain")]
+	floor.areas[key("Shadowfang Ragetooth")] = { mask = DIR .. "shadowfang-keep-3-04", x = 256, y = 0, w = 410, h = 299 }
+	floor.areas[key("Shadowfang Ragetooth")].n = 4
+	floor.areas["#4"] = floor.areas[key("Shadowfang Ragetooth")]
 	floor.count = floor.count + 1
 	floor.bosses = { { name = "Odo the Blindwatcher", x = 552, y = 515 } }
 	floor.places = { [key("The Book of Ur")] = { { 407, 216 } } }
@@ -2796,28 +2777,28 @@ do
 	floor.areas["#1"] = floor.areas[key("King's Square")]
 	floor.count = floor.count + 1
 	floor.areas[key("Kings Square")] = floor.areas[key("King's Square")]
-	floor.areas[key("Skul")] = floor.areas[key("King's Square")]
 	floor.areas[key("Fras Siabi")] = floor.areas[key("King's Square")]
 	floor.areas[key("Stratholme Courier")] = floor.areas[key("King's Square")]
+	floor.areas[key("Postmaster Malown")] = floor.areas[key("King's Square")]
 	floor.areas[key("Market Row")] = { mask = DIR .. "stratholme-1-02", x = 444, y = 6, w = 256, h = 236 }
 	floor.areas[key("Market Row")].n = 2
 	floor.areas["#2"] = floor.areas[key("Market Row")]
 	floor.count = floor.count + 1
-	floor.areas[key("Postmaster Malown")] = floor.areas[key("Market Row")]
-	floor.areas[key("The Unforgiven")] = floor.areas[key("Market Row")]
 	floor.areas[key("Vengeful Phantom")] = floor.areas[key("Market Row")]
 	floor.areas[key("Undead Postman")] = floor.areas[key("Market Row")]
+	floor.areas[key("Timmy the Cruel")] = floor.areas[key("Market Row")]
+	floor.areas[key("Hearthsinger Forresten")] = floor.areas[key("Market Row")]
 	floor.areas[key("Crusaders' Square")] = { mask = DIR .. "stratholme-1-03", x = 239, y = 34, w = 304, h = 332 }
 	floor.areas[key("Crusaders' Square")].n = 3
 	floor.areas["#3"] = floor.areas[key("Crusaders' Square")]
 	floor.count = floor.count + 1
 	floor.areas[key("Crusader's Square")] = floor.areas[key("Crusaders' Square")]
-	floor.areas[key("Timmy the Cruel")] = floor.areas[key("Crusaders' Square")]
 	floor.areas[key("Festival Lane")] = { mask = DIR .. "stratholme-1-04", x = 654, y = 28, w = 314, h = 364 }
 	floor.areas[key("Festival Lane")].n = 4
 	floor.areas["#4"] = floor.areas[key("Festival Lane")]
 	floor.count = floor.count + 1
-	floor.areas[key("Hearthsinger Forresten")] = floor.areas[key("Festival Lane")]
+	floor.areas[key("Skul")] = floor.areas[key("Festival Lane")]
+	floor.areas[key("The Unforgiven")] = floor.areas[key("Festival Lane")]
 	floor.areas[key("Stonespine")] = floor.areas[key("Festival Lane")]
 	floor.areas[key("The Scarlet Bastion")] = { mask = DIR .. "stratholme-1-05", x = 175, y = 164, w = 211, h = 157 }
 	floor.areas[key("The Scarlet Bastion")].n = 5
@@ -2829,12 +2810,10 @@ do
 	floor.areas[key("Crimson Initiate")] = floor.areas[key("The Scarlet Bastion")]
 	floor.areas[key("Crimson Gallant")] = floor.areas[key("The Scarlet Bastion")]
 	floor.areas[key("Crimson Hammersmith")] = floor.areas[key("The Scarlet Bastion")]
-	floor.areas[key("Cannon Master Willey")] = { mask = DIR .. "stratholme-1-06", x = 250, y = 225, w = 136, h = 140 }
-	floor.areas[key("Cannon Master Willey")].n = 6
-	floor.areas["#6"] = floor.areas[key("Cannon Master Willey")]
+	floor.areas[key("Malor the Zealous")] = { mask = DIR .. "stratholme-1-06", x = 250, y = 225, w = 136, h = 140 }
+	floor.areas[key("Malor the Zealous")].n = 6
+	floor.areas["#6"] = floor.areas[key("Malor the Zealous")]
 	floor.count = floor.count + 1
-	floor.areas[key("Crimson Rifleman")] = floor.areas[key("Cannon Master Willey")]
-	floor.areas[key("Willey Hopebreaker")] = floor.areas[key("Cannon Master Willey")]
 	floor.areas[key("The Hall of Lights")] = { mask = DIR .. "stratholme-1-07", x = 155, y = 276, w = 146, h = 253 }
 	floor.areas[key("The Hall of Lights")].n = 7
 	floor.areas["#7"] = floor.areas[key("The Hall of Lights")]
@@ -2850,7 +2829,9 @@ do
 	floor.areas[key("The Hoard")].n = 8
 	floor.areas["#8"] = floor.areas[key("The Hoard")]
 	floor.count = floor.count + 1
-	floor.areas[key("Malor the Zealous")] = floor.areas[key("The Hoard")]
+	floor.areas[key("Crimson Rifleman")] = floor.areas[key("The Hoard")]
+	floor.areas[key("Willey Hopebreaker")] = floor.areas[key("The Hoard")]
+	floor.areas[key("Cannon Master Willey")] = floor.areas[key("The Hoard")]
 	floor.areas[key("Commander Malor")] = floor.areas[key("The Hoard")]
 	floor.areas[key("The Crimson Throne")] = { mask = DIR .. "stratholme-1-09", x = 150, y = 436, w = 266, h = 172 }
 	floor.areas[key("The Crimson Throne")].n = 9
@@ -2861,13 +2842,6 @@ do
 	floor.areas[key("Instructor Galford")] = floor.areas[key("The Crimson Throne")]
 	floor.areas[key("Grand Crusader Dathrohan")] = floor.areas[key("The Crimson Throne")]
 	floor.areas[key("Balnazzar")] = floor.areas[key("The Crimson Throne")]
-	floor.areas[key("The Unforgiven")] = floor.areas["#4"]
-	floor.areas[key("Hearthsinger Forresten")] = floor.areas["#2"]
-	floor.areas[key("Timmy the Cruel")] = floor.areas["#2"]
-	floor.areas[key("Postmaster Malown")] = floor.areas["#1"]
-	floor.areas[key("Cannon Master Willey")] = floor.areas["#8"]
-	floor.areas[key("Malor the Zealous")] = floor.areas["#6"]
-	floor.areas[key("Skul")] = floor.areas["#4"]
 	floor.bosses = { { name = "The Unforgiven", x = 736, y = 136 }, { name = "Hearthsinger Forresten", x = 599, y = 178 }, { name = "Timmy the Cruel", x = 496, y = 120 }, { name = "Balnazzar", x = 205, y = 546 }, { name = "Postmaster Malown", x = 559, y = 457 }, { name = "Cannon Master Willey", x = 36, y = 335 }, { name = "Malor the Zealous", x = 305, y = 267 }, { name = "Archivist Galford", x = 272, y = 502 }, { name = "Crimson Hammersmith", x = 255, y = 265 }, { name = "Skul", x = 816, y = 292 }, { name = "Stonespine", x = 830, y = 120 } }
 	floor.places = { [key("Archivist Galford")] = { { 272, 502 } }, [key("Cannon Master Willey")] = { { 36, 335 } }, [key("Crimson Gallant")] = { { 239, 458 } }, [key("Crimson Guardsman")] = { { 273, 295 } }, [key("Ghostly Citizen")] = { { 737, 391 } }, [key("Hearthsinger Forresten")] = { { 849, 303 }, { 853, 183 }, { 641, 165 }, { 599, 178 } }, [key("Jarien")] = { { 204, 548 } }, [key("Mangled Cadaver")] = { { 644, 488 } }, [key("Patchwork Horror")] = { { 828, 214 }, { 599, 354 }, { 602, 213 } }, [key("Ravaged Cadaver")] = { { 677, 171 } }, [key("Scarlet Archive")] = { { 276, 500 } }, [key("Sothos")] = { { 204, 548 } }, [key("Spectral Citizen")] = { { 623, 397 } }, [key("Unfinished Painting")] = { { 275, 509 } } }
 	ns.Maps[329][1] = floor
@@ -2882,7 +2856,6 @@ do
 	floor.areas["#1"] = floor.areas[key("Elders' Square")]
 	floor.count = floor.count + 1
 	floor.areas[key("Elder's Square")] = floor.areas[key("Elders' Square")]
-	floor.areas[key("Magistrate Barthilas")] = floor.areas[key("Elders' Square")]
 	floor.areas[key("Service Entrance")] = floor.areas[key("Elders' Square")]
 	floor.areas[key("The Gauntlet")] = { mask = DIR .. "stratholme-2-02", x = 504, y = 128, w = 243, h = 292 }
 	floor.areas[key("The Gauntlet")].n = 2
@@ -2913,6 +2886,7 @@ do
 	floor.areas[key("Slaughter Square")].n = 6
 	floor.areas["#6"] = floor.areas[key("Slaughter Square")]
 	floor.count = floor.count + 1
+	floor.areas[key("Magistrate Barthilas")] = floor.areas[key("Slaughter Square")]
 	floor.areas[key("Ramstein the Gorger")] = floor.areas[key("Slaughter Square")]
 	floor.areas[key("Venom Belcher")] = floor.areas[key("Slaughter Square")]
 	floor.areas[key("Bile Spewer")] = floor.areas[key("Slaughter Square")]
@@ -2928,7 +2902,6 @@ do
 	floor.areas[key("Lord Aurius Rivendare")] = floor.areas[key("The Slaughter House")]
 	floor.areas[key("Ghoul Ravener")] = floor.areas["#2"]
 	floor.areas[key("Fleshflayer Ghoul")] = floor.areas["#2"]
-	floor.areas[key("Magistrate Barthilas")] = floor.areas["#6"]
 	floor.bosses = { { name = "Baroness Anastari", x = 747, y = 313 }, { name = "Nerub'enkan", x = 574, y = 308 }, { name = "Maleki the Pallid", x = 676, y = 152 }, { name = "Magistrate Barthilas", x = 568, y = 108 }, { name = "Ramstein the Gorger", x = 457, y = 133 }, { name = "Baron Rivendare", x = 391, y = 136 }, { name = "Black Guard Swordsmith", x = 640, y = 290 } }
 	floor.places = { [key("Aurius")] = { { 679, 487 } }, [key("Baron Rivendare")] = { { 373, 133 } }, [key("Baroness Anastari")] = { { 751, 313 } }, [key("Bile Spewer")] = { { 418, 178 }, { 471, 160 }, { 434, 71 }, { 450, 115 } }, [key("Ghoul Ravener")] = { { 672, 328 } }, [key("Maleki the Pallid")] = { { 683, 133 } }, [key("Menethil's Gift")] = { { 387, 136 } }, [key("Nerub'enkan")] = { { 565, 313 } }, [key("Plague Ghoul")] = { { 551, 562 } }, [key("Rockwing Gargoyle")] = { { 651, 326 }, { 721, 324 }, { 667, 187 }, { 557, 116 } }, [key("Rockwing Screecher")] = { { 651, 326 }, { 721, 324 }, { 667, 187 }, { 557, 116 } }, [key("Scourge Data")] = { { 792, 310 }, { 696, 99 }, { 537, 342 } }, [key("Stratholme Supply Crate")] = { { 501, 156 }, { 400, 188 }, { 379, 95 } }, [key("Supply Crate")] = { { 571, 552 } }, [key("Venom Belcher")] = { { 461, 146 }, { 469, 116 }, { 468, 80 }, { 416, 85 }, { 462, 174 } } }
 	ns.Maps[329][2] = floor
@@ -3439,14 +3412,14 @@ do
 	floor.count = floor.count + 1
 	floor.areas[key("Deviate Adder")] = floor.areas[key("Pit of Fangs")]
 	floor.areas[key("Deviate Viper")] = floor.areas[key("Pit of Fangs")]
-	floor.areas[key("Lord Cobrahn")] = { mask = DIR .. "wailing-caverns-1-04", x = 77, y = 154, w = 173, h = 162 }
-	floor.areas[key("Lord Cobrahn")].n = 4
-	floor.areas["#4"] = floor.areas[key("Lord Cobrahn")]
+	floor.areas[key("Lord Pythas")] = { mask = DIR .. "wailing-caverns-1-04", x = 77, y = 154, w = 173, h = 162 }
+	floor.areas[key("Lord Pythas")].n = 4
+	floor.areas["#4"] = floor.areas[key("Lord Pythas")]
 	floor.count = floor.count + 1
-	floor.areas[key("Deviate Python")] = floor.areas[key("Lord Cobrahn")]
-	floor.areas[key("Lord Pythas")] = { mask = DIR .. "wailing-caverns-1-05", x = 49, y = 284, w = 240, h = 177 }
-	floor.areas[key("Lord Pythas")].n = 5
-	floor.areas["#5"] = floor.areas[key("Lord Pythas")]
+	floor.areas[key("Deviate Python")] = floor.areas[key("Lord Pythas")]
+	floor.areas[key("Lord Cobrahn")] = { mask = DIR .. "wailing-caverns-1-05", x = 49, y = 284, w = 240, h = 177 }
+	floor.areas[key("Lord Cobrahn")].n = 5
+	floor.areas["#5"] = floor.areas[key("Lord Cobrahn")]
 	floor.count = floor.count + 1
 	floor.areas[key("Dreamer's Rock")] = { mask = DIR .. "wailing-caverns-1-06", x = 230, y = 0, w = 320, h = 233 }
 	floor.areas[key("Dreamer's Rock")].n = 6
@@ -3460,24 +3433,19 @@ do
 	floor.areas[key("Winding Chasm")].n = 7
 	floor.areas["#7"] = floor.areas[key("Winding Chasm")]
 	floor.count = floor.count + 1
-	floor.areas[key("Skum")] = floor.areas[key("Winding Chasm")]
 	floor.areas[key("Deviate Dreadfang")] = floor.areas[key("Winding Chasm")]
 	floor.areas[key("Deviate Faerie Dragon")] = floor.areas[key("Winding Chasm")]
+	floor.areas[key("Lord Serpentis")] = floor.areas[key("Winding Chasm")]
+	floor.areas[key("Verdan the Everliving")] = floor.areas[key("Winding Chasm")]
 	floor.areas[key("Crag of the Everliving")] = { mask = DIR .. "wailing-caverns-1-08", x = 471, y = 332, w = 333, h = 320 }
 	floor.areas[key("Crag of the Everliving")].n = 8
 	floor.areas["#8"] = floor.areas[key("Crag of the Everliving")]
 	floor.count = floor.count + 1
-	floor.areas[key("Lord Serpentis")] = floor.areas[key("Crag of the Everliving")]
-	floor.areas[key("Verdan the Everliving")] = floor.areas[key("Crag of the Everliving")]
+	floor.areas[key("Skum")] = floor.areas[key("Crag of the Everliving")]
 	floor.areas[key("Deviate Venomwing")] = floor.areas[key("Crag of the Everliving")]
 	floor.areas[key("Deviate Shambler")] = floor.areas[key("Crag of the Everliving")]
 	floor.areas[key("Deviate Lasher")] = floor.areas[key("Crag of the Everliving")]
 	floor.areas[key("Deviate Nightmare")] = floor.areas["#6"]
-	floor.areas[key("Lord Cobrahn")] = floor.areas["#5"]
-	floor.areas[key("Lord Pythas")] = floor.areas["#4"]
-	floor.areas[key("Skum")] = floor.areas["#8"]
-	floor.areas[key("Lord Serpentis")] = floor.areas["#7"]
-	floor.areas[key("Verdan the Everliving")] = floor.areas["#7"]
 	floor.bosses = { { name = "Lady Anacondra", x = 307, y = 287 }, { name = "Lord Cobrahn", x = 167, y = 379 }, { name = "Kresh", x = 258, y = 298 }, { name = "Lord Pythas", x = 192, y = 264 }, { name = "Skum", x = 624, y = 497 }, { name = "Lord Serpentis", x = 617, y = 360 }, { name = "Verdan the Everliving", x = 556, y = 311 }, { name = "Mutanus the Devourer", x = 346, y = 92 } }
 	floor.places = { [key("Deviate Dreadfang")] = { { 711, 555 } }, [key("Deviate Guardian")] = { { 381, 168 } }, [key("Deviate Ravager")] = { { 381, 168 } }, [key("Deviate Shambler")] = { { 633, 291 } }, [key("Deviate Viper")] = { { 115, 338 } }, [key("Evolving Ectoplasm")] = { { 403, 316 } }, [key("Lord Cobrahn")] = { { 156, 391 } }, [key("Lord Serpentis")] = { { 627, 356 } }, [key("Serpentbloom")] = { { 533, 298 } } }
 	ns.Maps[43][1] = floor
@@ -3513,21 +3481,21 @@ do
 	floor.count = floor.count + 1
 	floor.areas[key("Scarab")] = floor.areas[key("Theka the Martyr")]
 	floor.areas[key("Zerillis")] = floor.areas[key("Theka the Martyr")]
-	floor.areas[key("Witch Doctor Zum'rah")] = { mask = DIR .. "zul-farrak-1-04", x = 0, y = 145, w = 524, h = 299 }
+	floor.areas[key("Witch Doctor Zum'rah")] = { mask = DIR .. "zul-farrak-1-04", x = 364, y = 0, w = 251, h = 198 }
 	floor.areas[key("Witch Doctor Zum'rah")].n = 4
 	floor.areas["#4"] = floor.areas[key("Witch Doctor Zum'rah")]
 	floor.count = floor.count + 1
 	floor.areas[key("Zul'Farrak Zombie")] = floor.areas[key("Witch Doctor Zum'rah")]
 	floor.areas[key("Zul'Farrak Dead Hero")] = floor.areas[key("Witch Doctor Zum'rah")]
 	floor.areas[key("Sandfury Witch Doctor")] = floor.areas[key("Witch Doctor Zum'rah")]
-	floor.areas[key("Chief Ukorz Sandscalp")] = { mask = DIR .. "zul-farrak-1-05", x = 340, y = 147, w = 170, h = 172 }
+	floor.areas[key("Chief Ukorz Sandscalp")] = { mask = DIR .. "zul-farrak-1-05", x = 340, y = 147, w = 170, h = 173 }
 	floor.areas[key("Chief Ukorz Sandscalp")].n = 5
 	floor.areas["#5"] = floor.areas[key("Chief Ukorz Sandscalp")]
 	floor.count = floor.count + 1
 	floor.areas[key("Ruuzlu")] = floor.areas[key("Chief Ukorz Sandscalp")]
 	floor.areas[key("Dustwraith")] = floor.areas[key("Chief Ukorz Sandscalp")]
 	floor.areas[key("Sandfury Guardian")] = floor.areas[key("Chief Ukorz Sandscalp")]
-	floor.areas[key("Gahz'rilla")] = { mask = DIR .. "zul-farrak-1-06", x = 364, y = 0, w = 251, h = 198 }
+	floor.areas[key("Gahz'rilla")] = { mask = DIR .. "zul-farrak-1-06", x = 0, y = 145, w = 524, h = 299 }
 	floor.areas[key("Gahz'rilla")].n = 6
 	floor.areas["#6"] = floor.areas[key("Gahz'rilla")]
 	floor.count = floor.count + 1
@@ -3550,9 +3518,6 @@ do
 	floor.areas[key("Oro Eyegouge")] = floor.areas["#7"]
 	floor.areas[key("Murta Grimgut")] = floor.areas["#7"]
 	floor.areas[key("Sul'lithuz Hatchling")] = floor.areas["#2"]
-	floor.areas[key("Hydromancer Velratha")] = floor.areas["#4"]
-	floor.areas[key("Gahz'rilla")] = floor.areas["#4"]
-	floor.areas[key("Witch Doctor Zum'rah")] = floor.areas["#6"]
 	floor.bosses = { { name = "Hydromancer Velratha", x = 290, y = 269 }, { name = "Gahz'rilla", x = 282, y = 256 }, { name = "Antu'sul", x = 647, y = 185 }, { name = "Theka the Martyr", x = 555, y = 198 }, { name = "Witch Doctor Zum'rah", x = 444, y = 118 }, { name = "Chief Ukorz Sandscalp", x = 423, y = 220 }, { name = "Nekrum Gutchewer", x = 295, y = 115 }, { name = "Shadowpriest Sezz'ziz", x = 295, y = 115 } }
 	floor.places = { [key("Hydromancer Velratha")] = { { 290, 269 } }, [key("Sandfury Blood Drinker")] = { { 496, 175 } }, [key("Sandfury Shadowcaster")] = { { 564, 396 } }, [key("Sandfury Shadowhunter")] = { { 391, 343 } }, [key("Sandfury Witch Doctor")] = { { 497, 282 } }, [key("Scarab")] = { { 538, 165 } }, [key("Sergeant Bly")] = { { 236, 122 } }, [key("Theka the Martyr")] = { { 555, 198 } } }
 	ns.Maps[209][1] = floor
@@ -3603,7 +3568,7 @@ do
 	floor.areas["#5"] = floor.areas[key("Zanza's Rise")]
 	floor.count = floor.count + 1
 	floor.areas[key("Zanza the Restless")] = floor.areas[key("Zanza's Rise")]
-	floor.areas[key("Edge of Madness")] = { mask = DIR .. "zul-gurub-1-06", x = 523, y = 119, w = 314, h = 267 }
+	floor.areas[key("Edge of Madness")] = { mask = DIR .. "zul-gurub-1-06", x = 523, y = 211, w = 308, h = 175 }
 	floor.areas[key("Edge of Madness")].n = 6
 	floor.areas["#6"] = floor.areas[key("Edge of Madness")]
 	floor.count = floor.count + 1
@@ -3613,7 +3578,7 @@ do
 	floor.areas[key("Hazza'rah")] = floor.areas[key("Edge of Madness")]
 	floor.areas[key("Renataki")] = floor.areas[key("Edge of Madness")]
 	floor.areas[key("Wushoolay")] = floor.areas[key("Edge of Madness")]
-	floor.areas[key("Naze of Shirvallah")] = { mask = DIR .. "zul-gurub-1-07", x = 544, y = 5, w = 222, h = 295 }
+	floor.areas[key("Naze of Shirvallah")] = { mask = DIR .. "zul-gurub-1-07", x = 544, y = 5, w = 319, h = 313 }
 	floor.areas[key("Naze of Shirvallah")].n = 7
 	floor.areas["#7"] = floor.areas[key("Naze of Shirvallah")]
 	floor.count = floor.count + 1
@@ -3663,7 +3628,6 @@ do
 	floor.areas[key("Gurubashi Champion")] = floor.areas["#4"]
 	floor.areas[key("Bloodscalp Speaker")] = floor.areas["#11"]
 	floor.areas[key("Atal'ai Mistress")] = floor.areas["#9"]
-	floor.areas[key("High Priest Thekal")] = floor.areas["#6"]
 	floor.bosses = { { name = "Hakkar", x = 499, y = 265 }, { name = "High Priest Venoxis", x = 541, y = 385 }, { name = "High Priestess Jeklik", x = 366, y = 525 }, { name = "High Priestess Mar'li", x = 472, y = 543 }, { name = "Bloodlord Mandokir", x = 658, y = 459 }, { name = "Edge of Madness", x = 598, y = 310 }, { name = "High Priest Thekal", x = 697, y = 209 }, { name = "Gahz'ranka", x = 380, y = 250 }, { name = "High Priestess Arlokk", x = 475, y = 135 }, { name = "Jin'do the Hexxer", x = 311, y = 111 } }
 	floor.places = { [key("Hakkar")] = { { 510, 256 } }, [key("High Priest Venoxis")] = { { 541, 385 } } }
 	ns.Maps[309][1] = floor

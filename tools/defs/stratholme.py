@@ -25,7 +25,7 @@ MAP = {
                 "Festival Lane": [(903, 172), (760, 125), (830, 120), (870, 200), (890, 260), (850, 310),
                                   (730, 100), (800, 80), (920, 230), (700, 110)],
                 "The Scarlet Bastion": [(330, 222), (290, 215), (240, 235), (255, 265), (225, 270)],
-                "Cannon Master Willey": [(297, 270), (300, 300), (330, 285)],
+                "Malor the Zealous": [(297, 270), (300, 300), (330, 285)],
                 "The Hall of Lights": [(240, 320), (215, 345), (225, 375), (215, 420), (235, 450), (220, 480)],
                 "The Hoard": [(85, 288), (40, 340), (70, 370), (110, 345), (150, 365), (180, 345), (120, 320)],
                 "The Crimson Throne": [(283, 575), (205, 545), (270, 497), (245, 510)],
@@ -38,18 +38,18 @@ MAP = {
                 "Hall of Lights": "The Hall of Lights",
                 "Crimson Throne": "The Crimson Throne",
                 # King's Square
-                "Skul": "King's Square",
+                "Skul": "Festival Lane",
                 "Fras Siabi": "King's Square",
                 "Stratholme Courier": "King's Square",
                 # Market Row
-                "Postmaster Malown": "Market Row",
-                "The Unforgiven": "Market Row",
+                "Postmaster Malown": "King's Square",
+                "The Unforgiven": "Festival Lane",
                 "Vengeful Phantom": "Market Row",
                 "Undead Postman": "Market Row",
                 # Crusaders' Square
-                "Timmy the Cruel": "Crusaders' Square",
+                "Timmy the Cruel": "Market Row",
                 # Festival Lane
-                "Hearthsinger Forresten": "Festival Lane",
+                "Hearthsinger Forresten": "Market Row",
                 "Stonespine": "Festival Lane",
                 # Scarlet Bastion entrance rooms
                 "Crimson Guardsman": "The Scarlet Bastion",
@@ -58,8 +58,8 @@ MAP = {
                 "Crimson Gallant": "The Scarlet Bastion",
                 "Crimson Hammersmith": "The Scarlet Bastion",
                 # Willey's room
-                "Crimson Rifleman": "Cannon Master Willey",
-                "Willey Hopebreaker": "Cannon Master Willey",
+                "Crimson Rifleman": "The Hoard",
+                "Willey Hopebreaker": "The Hoard",
                 # Hall of Lights
                 "Crimson Monk": "The Hall of Lights",
                 "Crimson Priest": "The Hall of Lights",
@@ -68,7 +68,7 @@ MAP = {
                 "Crimson Battle Mage": "The Hall of Lights",
                 "Crimson Inquisitor": "The Hall of Lights",
                 # The Hoard
-                "Malor the Zealous": "The Hoard",
+                "Cannon Master Willey": "The Hoard",
                 "Commander Malor": "The Hoard",
                 # Crimson Throne
                 "Archivist Galford": "The Crimson Throne",
@@ -100,7 +100,7 @@ MAP = {
                 "Gauntlet": "The Gauntlet",
                 "Slaughter House": "The Slaughter House",
                 # Elders' Square
-                "Magistrate Barthilas": "Elders' Square",
+                "Magistrate Barthilas": "Slaughter Square",
                 "Service Entrance": "Elders' Square",
                 # Gauntlet
                 "Black Guard Swordsmith": "The Gauntlet",

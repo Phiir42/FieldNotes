@@ -155,8 +155,8 @@ tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
   their map and for parts of a map nothing can uncover. They run with the
   tests on GitHub, from a copy of the game's names in `tools/data/`
   (`python tools/game_names.py` refreshes it). `check_skulls.py`,
-  `check_creatures.py` and `check_routes.py` read the map art under `refs/`
-  and run only where that is at hand.
+  `check_creatures.py`, `check_routes.py` and `check_boss_rooms.py` read the
+  map art under `refs/` and run only where that is at hand.
 - `python tools/package.py` builds `dist/FieldNotes-<version>.zip`.
 - `python tools/make_maps.py` and `python tools/make_abilities.py` rebuild the
   generated data. They need reference material that is not in this repository

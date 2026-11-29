@@ -6,6 +6,16 @@
   what is under the cursor up to three times nearer, drag the map to move
   about, and right-click it to see the whole sheet again. Boss and quest
   marks keep their size. Seen whole, rolling back still scrolls the page.
+- Zul'Farrak: the graveyard and the pool had changed places, so Zum'rah's
+  zombies and dead heroes uncovered the pool and Gahz'rilla's soul eaters
+  the graveyard. Each now uncovers its own.
+- Zul'Gurub: High Priest Thekal uncovers the Naze of Shirvallah, his own
+  temple, not the Edge of Madness beside it.
+- Stratholme: Cannon Master Willey's riflemen uncover his room at the far
+  end of the Bastion, not the one by its gate.
+- Shadowfang Keep: the west walk above the courtyard, where the Wailing
+  Guardsmen stand, uncovers when you fight them or reach Odo. It had
+  waited for the Deathsworn Captain, who is seldom there.
 - The map page no longer lists as "not yet placed on the map" what no map
   draws: the grounds between Scarlet Monastery's wings (Terrace of Repose,
   Whispering Gardens, Tirisfal Glades) and the City of Dalaran's own name,

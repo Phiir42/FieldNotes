@@ -44,14 +44,14 @@ MAP = {
             "areas": {
                 "Capital Gardens": [(715, 350), (600, 130), (830, 130), (590, 580), (830, 580), (580, 350), (850, 350),
                                     (715, 130), (715, 580), (850, 240), (850, 470), (580, 240), (580, 470), (540, 130), (540, 580)],
-                "Tendris Warpwood": [(208, 520), (160, 280), (160, 435), (160, 125), (165, 575), (320, 580), (480, 580),
+                "Ironbark Protector": [(208, 520), (160, 280), (160, 435), (160, 125), (165, 575), (320, 580), (480, 580),
                                      (255, 125), (480, 125), (500, 300), (500, 450), (320, 125), (500, 210), (400, 150), (190, 200), (190, 360)],
                 "Court of the Highborne": [(333, 355), (350, 190), (410, 350), (290, 260), (430, 260), (290, 450), (430, 450), (370, 230), (370, 480)],
             },
             "aliases": {
                 "Petrified Treant": "Capital Gardens",
                 "Petrified Guardian": "Capital Gardens",
-                "Ironbark Protector": "Tendris Warpwood",
+                "Tendris Warpwood": "Court of the Highborne",
                 "Magister Kalendris": "Court of the Highborne",
                 "Eldreth Apparition": "Court of the Highborne",
                 "Eldreth Spectre": "Court of the Highborne",

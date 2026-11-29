@@ -66,6 +66,13 @@ ART_TILE = 512       # shipped sheets are cut into tiles of this many sheet px..
 ART_SCALE = 0.5      # ...stored at this fraction of that size
 
 
+def room_at(pieces, x, y):
+    """The area whose piece of the drawing lies under a point of a sheet, or None."""
+    at = max(((float(alpha[y - 3:y + 4, x - 3:x + 4].mean()), n) for n, alpha in pieces
+              if n not in ("decor", "start")), default=(0, None))
+    return at[1] if at[0] > 0.3 else None
+
+
 def definitions():
     maps = []
     for path in sorted(glob.glob(os.path.join(ROOT, "tools", "defs", "*.py"))):
@@ -889,12 +896,11 @@ def main():
             for name, x, y in floor["bosses"]:
                 if (f - 1, name) in dungeon.get("_guessed", ()):
                     continue
-                at = max(((float(alpha[y - 3:y + 4, x - 3:x + 4].mean()), n) for n, alpha in pieces
-                          if n not in ("decor", "start")), default=(0, None))
-                room = at[1] if at[0] > 0.3 else None
+                room = room_at(pieces, x, y)
                 if room and keys.get(area_key(name)) != room:
                     was = keys.get(area_key(name))
-                    print(f"  {name}: uncovers {room!r}" + (f" (definition said {was!r})" if was else ""))
+                    # (a disagreement is a fault in the definition: tools/check_boss_rooms.py)
+                    print(f"  {'!! ' if was else ''}{name}: uncovers {room!r}" + (f" (definition said {was!r})" if was else ""))
                     out.append("\tfloor.areas[key(%s)] = floor.areas[\"#%d\"]" % (lua_str(name), numbers[room]))
             if floor["bosses"]:
                 out.append("\tfloor.bosses = { %s }" % ", ".join(

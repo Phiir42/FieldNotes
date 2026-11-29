@@ -42,7 +42,7 @@ MAP = {
                                   (490, 120), (480, 200), (488, 285), (495, 370), (555, 432), (645, 432), (722, 335),
                                   (728, 200), (690, 115), (800, 120), (860, 200), (850, 290), (700, 610), (620, 565)],
                 "Mr. Smite": [(545, 155), (535, 250), (530, 320), (545, 385)],
-                "Captain Greenskin": [(620, 150), (680, 220), (675, 330), (615, 385), (735, 267)],
+                "Cookie": [(620, 150), (680, 220), (675, 330), (615, 385), (735, 267)],
                 "Edwin VanCleef": [(605, 247), (605, 300)],
             },
             "aliases": {
@@ -55,7 +55,7 @@ MAP = {
                 "Defias Henchman": "Ironclad Cove",
                 "Defias Companion": "Ironclad Cove",
                 "Goblin Shipbuilder": "Ironclad Cove",  # met after Smite and before Cookie on a real run
-                "Cookie": "Captain Greenskin",
+                "Captain Greenskin": "Edwin VanCleef",
                 "Defias Blackguard": "Mr. Smite",
             },
         },
