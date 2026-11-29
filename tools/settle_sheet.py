@@ -180,6 +180,9 @@ def settle(slug, blank):
         lay = np.asarray(Image.open(os.path.join(ROOT, "refs", "minimap", slug + "-layout.png")).convert("RGB")
                          .resize((m.W, m.H), Image.LANCZOS)).astype(np.int16)
         on = Image.fromarray(((np.abs(lay - 110).max(axis=2) > 12) * 255).astype(np.uint8))
+        # (where water meets a dark line the layout's blended pixels come out the grey of
+        # "nothing": such specks are closed, or the sheet fades to paper round them)
+        on = on.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
         if outline > 0:
             on = on.filter(ImageFilter.MaxFilter(2 * outline + 1))
             known = on.filter(ImageFilter.GaussianBlur(2))
