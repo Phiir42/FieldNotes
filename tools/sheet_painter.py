@@ -152,6 +152,16 @@ def picture(slug, layer):
     return png(Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS))
 
 
+def onto(path, img):
+    """The painting to save: the desk works on it at the sheet's size, and where the one kept
+    is larger (as Codex painted it), what was changed is laid over that one."""
+    if os.path.exists(path):
+        kept = Image.open(path).convert("RGB")
+        if kept.size != (W, H):
+            return make_maps.carried(kept, img)
+    return img
+
+
 def keep(slug, layer, data_url):
     img = from_url(data_url)
     if layer == "layout":
@@ -160,6 +170,7 @@ def keep(slug, layer, data_url):
     else:
         path = os.path.join(ART, "raw", slug + ".png")
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        img = onto(path, img)
     img.save(path)
     return "Saved " + os.path.relpath(path, ROOT).replace("\\", "/")
 
@@ -275,7 +286,7 @@ def check(slug, mend):
     mark = np.zeros((H, W, 4), np.uint8)
     mark[changed] = (255, 40, 40, 255)
     if mend:
-        fixed.save(raw)
+        onto(raw, fixed).save(raw)
     return {"message": said.getvalue().strip() + ("\nPut right in the painting." if mend else ""),
             "spots": int(changed.sum()), "diff": to_url(Image.fromarray(mark))}
 

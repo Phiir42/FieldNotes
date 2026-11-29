@@ -9,7 +9,9 @@ The paper's tone is estimated across the page; whatever stands out from it is
 the dungeon (pale floors count as paper, which is how the game's own sheets
 look). The painting's colours are shifted so its paper matches the blank
 sheet's, and the dungeon is laid over the blank sheet with a soft edge. The untouched painting
-is kept as tools/art/raw/<slug>.png.
+is kept as tools/art/raw/<slug>.png. A painting larger than the sheet
+(1536x1024, as Codex makes it) is worked out at the sheet's size and finished
+as large, so that it ships finer than the game's own sheets.
 """
 import os
 import shutil
@@ -48,8 +50,12 @@ FADE = (8, 30)   # px from the portal: nearer than the first the painting is gon
 
 
 def spots(slug):
-    """[(kind, x, y)]: the marks a painted sheet gets."""
+    """[(kind, x, y)]: the marks a painted sheet gets. Only a sheet painted from an
+    underpainting in the game's flat style has them painted on: on the busier sheets painted
+    from a minimap the skull does not read, and the journal's own marks do."""
     out = []
+    if not codex_sheet.about(slug)[2]:
+        return out
     for dungeon in m.definitions():
         for f, floor in enumerate(dungeon["floors"], 1):
             if floor.get("art") == slug:
@@ -132,7 +138,8 @@ def settle(slug, blank):
     os.makedirs(os.path.dirname(raw), exist_ok=True)
     if not os.path.exists(raw):
         shutil.copyfile(path, raw)
-    P = np.asarray(Image.open(raw).convert("RGB").resize((m.W, m.H), Image.LANCZOS)).astype(np.float32)
+    large = Image.open(raw).convert("RGB")      # (a painting larger than the sheet is finished as large)
+    P = np.asarray(codex_sheet.small(large)).astype(np.float32)
     B = blank.astype(np.float32)
 
     def gauss(a, r):
@@ -187,11 +194,19 @@ def settle(slug, blank):
         mask = np.maximum(mask, gauss(held, FEATHER)[..., None])
     dungeon = (mask[..., 0] > 0.5) * 255
     # carry the painting from its paper's tone to the blank sheet's
-    shifted = np.clip(P + (gauss(B, 60) - local), 0, 255)
+    shift = gauss(B, 60) - local
+    shifted = np.clip(P + shift, 0, 255)
     mask = fade(slug, mask)
-    out = B * (1 - mask) + shifted * mask
-    out = labels(slug, marks(slug, out))
-    Image.fromarray(out.astype(np.uint8)).save(path)
+    plain = B * (1 - mask) + shifted * mask
+    out = labels(slug, marks(slug, plain.copy()))
+    if large.size == (m.W, m.H):
+        Image.fromarray(out.astype(np.uint8)).save(path)
+    else:
+        up = lambda a: m.enlarge(a, large.size)
+        wide = np.clip(up(mask[..., 0]), 0, 1)[..., None]
+        big = up(B) * (1 - wide) + np.clip(np.asarray(large).astype(np.float32) + up(shift), 0, 255) * wide
+        big += up(out - plain)                   # (its marks and names)
+        Image.fromarray(np.clip(big, 0, 255).astype(np.uint8)).save(path)
     # where the dungeon is, for make_maps: the solid parts, closed up so that
     # pale floors between walls belong to it, without the faint drift around
     solid = Image.fromarray(((d > FAR) * 255).astype(np.uint8))

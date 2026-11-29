@@ -22,6 +22,10 @@ sheet painter shows them) and sets it into the painting kept in
 tools/art/raw/, leaving the rest of the painting as it is; run
 tools/settle_sheet.py afterwards. The painting as it was is kept as
 refs/minimap/<slug>-before-part.png.
+
+A painting is kept as large as Codex makes it (1536x1024, make_maps.BIG) and
+shipped so; it is judged and mended at the sheet's reference size (1002x668),
+and what that changes is laid over the large painting (make_maps.carried).
 """
 import glob, json, os, subprocess, sys, time
 
@@ -30,6 +34,7 @@ from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw_minimap_sheet import SHEETS, ROOT, W, H
+from make_maps import BIG, carried
 import wailing_caverns_levels as levels
 
 CROPS = dict({k: v["crop"] for k, v in SHEETS.items()}, **{
@@ -213,9 +218,20 @@ def about(slug):
     return more.get("what") or what, styles, ground
 
 
+def moved(img, dx, dy):
+    w, h = img.size
+    ys, xs = np.clip(np.arange(h) - dy, 0, h - 1), np.clip(np.arange(w) - dx, 0, w - 1)
+    return Image.fromarray(np.asarray(img)[ys][:, xs])
+
+
 def register(img, ref):
-    """The painting moved to lie on its layout reference: the painter keeps the shape and
-    size of a cave but lets it wander on the page, and its marks are placed by the layout."""
+    return moved(img, *offset(img, ref))
+
+
+def offset(img, ref):
+    """How far (dx, dy) the painting must be moved to lie on its layout reference: the
+    painter keeps the shape and size of a cave but lets it wander on the page, and its marks
+    are placed by the layout."""
     lay = np.asarray(Image.open(ref).convert("RGB")).astype(np.int16)
     want = (np.abs(lay - 110).max(axis=2) > 12).astype(np.float32)
     a = np.asarray(img).astype(np.float32)
@@ -226,8 +242,7 @@ def register(img, ref):
     dy, dx = np.unravel_index(corr.argmax(), corr.shape)
     dy, dx = (dy + H // 2) % H - H // 2, (dx + W // 2) % W - W // 2
     print("  moved by (%d, %d)" % (dx, dy))
-    ys, xs = np.clip(np.arange(H) - dy, 0, H - 1), np.clip(np.arange(W) - dx, 0, W - 1)
-    return Image.fromarray(np.asarray(img)[ys][:, xs])
+    return int(dx), int(dy)
 
 
 HARD = 22
@@ -235,8 +250,8 @@ TRIES, GOOD = 3, 0.04   # a painting from the ground is done again while this sh
 
 
 def ask(prompt, pictures):
-    """What Codex paints when told the prompt and shown the pictures (paths), at the sheet's
-    size, or None."""
+    """What Codex paints when told the prompt and shown the pictures (paths), as large as it
+    paints (BIG), or None."""
     started = time.time()
     subprocess.run(["codex", "exec", "--sandbox", "workspace-write", *[a for p in pictures for a in ("-i", p)], "-"],
                    input=prompt, text=True, cwd=ROOT, shell=(os.name == "nt"), check=True, stdout=subprocess.DEVNULL)
@@ -248,7 +263,11 @@ def ask(prompt, pictures):
     if not made:
         print("!! Codex made no image")
         return None
-    return Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize((W, H), Image.LANCZOS)
+    return Image.open(max(made, key=os.path.getmtime)).convert("RGB").resize(BIG, Image.LANCZOS)
+
+
+def small(img):
+    return img if img.size == (W, H) else img.resize((W, H), Image.LANCZOS)
 
 
 def paint(slug):
@@ -263,7 +282,10 @@ def paint(slug):
         if not ground:
             best = (0, img)
             break
-        img, off = conform(register(img, ref), ref)
+        dx, dy = offset(small(img), ref)
+        img = moved(img, round(dx * BIG[0] / W), round(dy * BIG[1] / H))
+        fixed, off = conform(small(img), ref)
+        img = carried(img, fixed)
         if best is None or off < best[0]:
             best = (off, img)
         if off <= GOOD:
@@ -309,7 +331,7 @@ def slid(patch, lay):
         dx = dy = 0
     print("  moved by (%d, %d)" % (dx, dy))
     ys, xs = np.clip(np.arange(h) - dy, 0, h - 1), np.clip(np.arange(w) - dx, 0, w - 1)
-    return patch[ys][:, xs]
+    return patch[ys][:, xs], int(dx), int(dy)
 
 
 def toned(patch, old, kinds):
@@ -348,7 +370,8 @@ def part(slug, box):
     what, styles, _ = about(slug)
     ref = layout(slug)
     lay = Image.open(ref).convert("RGB")
-    was = Image.open(raw).convert("RGB").resize((W, H), Image.LANCZOS)
+    large = Image.open(raw).convert("RGB")
+    was = small(large)
     old = np.asarray(was).astype(np.float32)
     frame = left, top, right, bottom = frame_of(box)
     size = (right - left, bottom - top)
@@ -366,7 +389,7 @@ def part(slug, box):
         img = ask(PART.format(what=what), shown + [os.path.join(ROOT, "refs", s + ".png") for s in styles[:3]])   # (the painter takes five pictures at most)
         if img is None:
             continue
-        patch = slid(np.asarray(img.resize(size, Image.LANCZOS)), np.asarray(lay.crop(frame)))
+        patch, dx, dy = slid(np.asarray(img.resize(size, Image.LANCZOS)), np.asarray(lay.crop(frame)))
         patch = toned(patch.astype(np.float32), old[top:bottom, left:right], kinds)
         whole = old.copy()
         whole[top:bottom, left:right] = patch
@@ -377,13 +400,24 @@ def part(slug, box):
         print("  in the part: %.1f%% off its layout" % (100 * off))
         out = np.where(m > 0, old * (1 - m) + np.asarray(fixed).astype(np.float32) * m, old)
         if best is None or off < best[0]:
-            best = (off, Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)))
+            best = (off, Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), img, dx, dy)
         if off <= GOOD:
             break
     if best is None:
         return False
-    was.save(os.path.join(ROOT, "refs", "minimap", slug + "-before-part.png"))
-    best[1].save(raw)
+    large.save(os.path.join(ROOT, "refs", "minimap", slug + "-before-part.png"))
+    done = best[1]
+    if large.size != (W, H):        # the part goes into a large painting as large as it was painted
+        k = large.width / W
+        edges = [round(v * k) for v in frame]
+        fine = moved(best[2].resize((edges[2] - edges[0], edges[3] - edges[1]), Image.LANCZOS), round(best[3] * k), round(best[4] * k))
+        mm = np.clip(np.asarray(Image.fromarray(m[..., 0]).resize(large.size, Image.BILINEAR)), 0, 1)[..., None]
+        a = np.asarray(large).astype(np.float32)
+        new = a.copy()
+        new[edges[1]:edges[3], edges[0]:edges[2]] = np.asarray(fine)
+        new = Image.fromarray(np.clip(a * (1 - mm) + new * mm, 0, 255).astype(np.uint8))
+        done = Image.fromarray(np.where(mm > 0, np.asarray(carried(new, done)), np.asarray(large)))
+    done.save(raw)
     print("painted the part (%d, %d)-(%d, %d) into" % (x0, y0, x1, y1), raw)
     return True
 

@@ -6,9 +6,10 @@
   what is under the cursor up to three times nearer, drag the map to move
   about, and right-click it to see the whole sheet again. Boss and quest
   marks keep their size. Seen whole, rolling back still scrolls the page.
-- The painted maps (Wailing Caverns and the new dungeons) are as sharp as
-  the game's own: they were stored at half size, which showed once the map
-  could be looked at closer.
+- The painted maps (Wailing Caverns and the new dungeons) are half again
+  as fine as the game's own, to bear being looked at closer: they were
+  stored at half size, which showed blurred. Alcaz Prison's, drawn another
+  way, is as fine as the game's.
 - Wailing Caverns has a map of the whole cave. The game's own map is of
   the cave after it was cut down and lacks most of the Winding Chasm, so
   it is painted anew, from the cave's own floor as the game's files have

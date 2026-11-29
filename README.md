@@ -159,6 +159,9 @@ tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
   the painting is off its layout and mend it, or mark out a part and have
   only that painted again; drag the skulls and the way
   in, write names on the sheet; finish, build and install.
+  A painting is kept and shipped as large as Codex makes it (1536x1024, half
+  again the game's sheets); the tools work on it at the sheet's 1002x668 and
+  lay what they change over the large one.
   `python tools/test_painter.py` checks what it writes into the definitions.
 - `python tools/check_quest_marks.py`, `check_boss_marks.py` and
   `check_map_names.py` look for quest targets and bosses with no spot on

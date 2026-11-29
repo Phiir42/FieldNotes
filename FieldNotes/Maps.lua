@@ -176,7 +176,7 @@ end
 -- blackmaw-hold
 ns.Maps[2974] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "blackmaw-hold-1-t1", DIR .. "blackmaw-hold-1-t2", DIR .. "blackmaw-hold-1-t3", DIR .. "blackmaw-hold-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "blackmaw-hold-1-t1", DIR .. "blackmaw-hold-1-t2", DIR .. "blackmaw-hold-1-t3", DIR .. "blackmaw-hold-1-t4", DIR .. "blackmaw-hold-1-t5", DIR .. "blackmaw-hold-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "blackmaw-hold-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "blackmaw-hold-1-start", x = 0, y = 0, w = 221, h = 337 }
 	floor.areas[key("Blackmaw Grove")] = { mask = DIR .. "blackmaw-hold-1-01", x = 0, y = 261, w = 567, h = 406 }
@@ -1145,7 +1145,7 @@ end
 -- excavation-site-wetlands
 ns.Maps[2998] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "excavation-site-wetlands-1-t1", DIR .. "excavation-site-wetlands-1-t2", DIR .. "excavation-site-wetlands-1-t3", DIR .. "excavation-site-wetlands-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "excavation-site-wetlands-1-t1", DIR .. "excavation-site-wetlands-1-t2", DIR .. "excavation-site-wetlands-1-t3", DIR .. "excavation-site-wetlands-1-t4", DIR .. "excavation-site-wetlands-1-t5", DIR .. "excavation-site-wetlands-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "excavation-site-wetlands-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "excavation-site-wetlands-1-start", x = 649, y = 55, w = 353, h = 397 }
 	floor.areas[key("Lost Marsh")] = { mask = DIR .. "excavation-site-wetlands-1-01", x = 367, y = 115, w = 459, h = 404 }
@@ -1365,7 +1365,7 @@ end
 -- kroldok-stronghold
 ns.Maps[3039] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "kroldok-stronghold-1-t1", DIR .. "kroldok-stronghold-1-t2", DIR .. "kroldok-stronghold-1-t3", DIR .. "kroldok-stronghold-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "kroldok-stronghold-1-t1", DIR .. "kroldok-stronghold-1-t2", DIR .. "kroldok-stronghold-1-t3", DIR .. "kroldok-stronghold-1-t4", DIR .. "kroldok-stronghold-1-t5", DIR .. "kroldok-stronghold-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "kroldok-stronghold-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "kroldok-stronghold-1-start", x = 84, y = 453, w = 389, h = 215 }
 	floor.areas[key("Slavecrusher Grox")] = { mask = DIR .. "kroldok-stronghold-1-01", x = 94, y = 164, w = 592, h = 504 }
@@ -2253,7 +2253,7 @@ end
 -- ruins-of-lordaeron
 ns.Maps[2999] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "ruins-of-lordaeron-1-t1", DIR .. "ruins-of-lordaeron-1-t2", DIR .. "ruins-of-lordaeron-1-t3", DIR .. "ruins-of-lordaeron-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "ruins-of-lordaeron-1-t1", DIR .. "ruins-of-lordaeron-1-t2", DIR .. "ruins-of-lordaeron-1-t3", DIR .. "ruins-of-lordaeron-1-t4", DIR .. "ruins-of-lordaeron-1-t5", DIR .. "ruins-of-lordaeron-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "ruins-of-lordaeron-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "ruins-of-lordaeron-1-start", x = 401, y = 0, w = 218, h = 212 }
 	floor.areas[key("Market Street")] = { mask = DIR .. "ruins-of-lordaeron-1-01", x = 114, y = 0, w = 357, h = 446 }
@@ -2967,7 +2967,7 @@ do
 	ns.Maps[109][1] = floor
 end
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "sunken-temple-2-t1", DIR .. "sunken-temple-2-t2", DIR .. "sunken-temple-2-t3", DIR .. "sunken-temple-2-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "sunken-temple-2-t1", DIR .. "sunken-temple-2-t2", DIR .. "sunken-temple-2-t3", DIR .. "sunken-temple-2-t4", DIR .. "sunken-temple-2-t5", DIR .. "sunken-temple-2-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "sunken-temple-2-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.areas[key("Murk Slitherer")] = { mask = DIR .. "sunken-temple-2-01", x = 240, y = 36, w = 497, h = 632 }
 	floor.areas[key("Murk Slitherer")].n = 1
@@ -3122,7 +3122,7 @@ end
 -- the-drowned-city
 ns.Maps[2970] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "the-drowned-city-1-t1", DIR .. "the-drowned-city-1-t2", DIR .. "the-drowned-city-1-t3", DIR .. "the-drowned-city-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "the-drowned-city-1-t1", DIR .. "the-drowned-city-1-t2", DIR .. "the-drowned-city-1-t3", DIR .. "the-drowned-city-1-t4", DIR .. "the-drowned-city-1-t5", DIR .. "the-drowned-city-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "the-drowned-city-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "the-drowned-city-1-start", x = 663, y = 95, w = 339, h = 367 }
 	floor.areas[key("Eternal Amphitheater")] = { mask = DIR .. "the-drowned-city-1-01", x = 329, y = 141, w = 436, h = 346 }
@@ -3162,7 +3162,7 @@ end
 -- the-hall-of-thanes
 ns.Maps[3065] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "the-hall-of-thanes-1-t1", DIR .. "the-hall-of-thanes-1-t2", DIR .. "the-hall-of-thanes-1-t3", DIR .. "the-hall-of-thanes-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "the-hall-of-thanes-1-t1", DIR .. "the-hall-of-thanes-1-t2", DIR .. "the-hall-of-thanes-1-t3", DIR .. "the-hall-of-thanes-1-t4", DIR .. "the-hall-of-thanes-1-t5", DIR .. "the-hall-of-thanes-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "the-hall-of-thanes-1-decor", x = 0, y = 0, w = 1002, h = 668 }
 	floor.start = { mask = DIR .. "the-hall-of-thanes-1-start", x = 341, y = 512, w = 311, h = 156 }
 	floor.areas[key("Faldrim Anvilmar")] = { mask = DIR .. "the-hall-of-thanes-1-01", x = 209, y = 411, w = 574, h = 257 }
@@ -3187,7 +3187,7 @@ end
 -- the-shapers-terrace
 ns.Maps[3001] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "the-shapers-terrace-1-t1", DIR .. "the-shapers-terrace-1-t2", DIR .. "the-shapers-terrace-1-t3", DIR .. "the-shapers-terrace-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "the-shapers-terrace-1-t1", DIR .. "the-shapers-terrace-1-t2", DIR .. "the-shapers-terrace-1-t3", DIR .. "the-shapers-terrace-1-t4", DIR .. "the-shapers-terrace-1-t5", DIR .. "the-shapers-terrace-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "the-shapers-terrace-1-decor", x = 0, y = 415, w = 1002, h = 115 }
 	floor.areas[key("Lost Tar Pits")] = { mask = DIR .. "the-shapers-terrace-1-01", x = 224, y = 379, w = 778, h = 289 }
 	floor.areas[key("Lost Tar Pits")].n = 1
@@ -3390,7 +3390,7 @@ end
 -- wailing-caverns
 ns.Maps[43] = {}
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "wailing-caverns-1-t1", DIR .. "wailing-caverns-1-t2", DIR .. "wailing-caverns-1-t3", DIR .. "wailing-caverns-1-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "wailing-caverns-1-t1", DIR .. "wailing-caverns-1-t2", DIR .. "wailing-caverns-1-t3", DIR .. "wailing-caverns-1-t4", DIR .. "wailing-caverns-1-t5", DIR .. "wailing-caverns-1-t6" }, areas = {}, count = 0 }
 	floor.name = "Lower caverns"
 	floor.start = { mask = DIR .. "wailing-caverns-1-start", x = 419, y = 246, w = 259, h = 192 }
 	floor.areas[key("Screaming Gully")] = { mask = DIR .. "wailing-caverns-1-01", x = 325, y = 128, w = 413, h = 244 }
@@ -3430,7 +3430,7 @@ do
 	ns.Maps[43][1] = floor
 end
 do
-	local floor = { cols = 2, tile = 512, tiles = { DIR .. "wailing-caverns-2-t1", DIR .. "wailing-caverns-2-t2", DIR .. "wailing-caverns-2-t3", DIR .. "wailing-caverns-2-t4" }, areas = {}, count = 0 }
+	local floor = { cols = 3, tile = 334, tiles = { DIR .. "wailing-caverns-2-t1", DIR .. "wailing-caverns-2-t2", DIR .. "wailing-caverns-2-t3", DIR .. "wailing-caverns-2-t4", DIR .. "wailing-caverns-2-t5", DIR .. "wailing-caverns-2-t6" }, areas = {}, count = 0 }
 	floor.name = "Upper caverns"
 	floor.areas[key("Winding Chasm")] = { mask = DIR .. "wailing-caverns-2-01", x = 342, y = 177, w = 289, h = 292 }
 	floor.areas[key("Winding Chasm")].n = 1

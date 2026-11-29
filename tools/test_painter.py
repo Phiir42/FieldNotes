@@ -115,6 +115,33 @@ with tempfile.TemporaryDirectory() as tmp:
                 check("a part off the sheet or too small is turned away", False)
             except ValueError:
                 pass
+        # A painting kept as large as it was painted stays so, whatever the desk does to it,
+        # and is changed only where the desk changed it
+        mm = sp.make_maps
+        large = Image.fromarray(painted).resize(mm.BIG, Image.BICUBIC)
+        large = Image.fromarray(np.clip(np.asarray(large).astype(np.int16) + rng.integers(-5, 6, (mm.BIG[1], mm.BIG[0], 3)), 0, 255).astype(np.uint8))
+        large.save(raw)
+        seen = np.asarray(c.small(large)).copy()
+        edit = seen.copy()
+        edit[100:120, 700:740] = (200, 30, 30)                  # a touch of the brush, at the sheet's size
+        kept = sp.onto(raw, Image.fromarray(edit))
+        check("a touched-up large painting stays large", kept.size == mm.BIG)
+        ka, la = np.asarray(kept).astype(np.int16), np.asarray(large).astype(np.int16)
+        check("the touch is on it", np.abs(ka[165, 1100] - (200, 30, 30)).max() < 25)
+        far = np.ones(ka.shape[:2], bool)
+        far[130:210, 1040:1170] = False
+        check("and the rest is as it was, to the pixel", (ka[far] == la[far]).all())
+        check("a large painting saved untouched is the same", (np.asarray(sp.onto(raw, Image.fromarray(seen))) == np.asarray(large)).all())
+        with contextlib.redirect_stdout(io.StringIO()):
+            check("a part is painted into a large painting", c.part("t", box))
+        after = Image.open(raw).convert("RGB")
+        check("which stays large", after.size == mm.BIG)
+        aa = np.asarray(after).astype(np.int16)
+        k2 = mm.BIG[0] / sp.W
+        out2 = np.ones(aa.shape[:2], bool)
+        out2[int(box[1] * k2):int(box[3] * k2) + 1, int(box[0] * k2):int(box[2] * k2) + 1] = False
+        check("with nothing outside the part changed", (aa[out2] == la[out2]).all())
+        check("and the pillar whole", np.abs(aa[int(292 * k2), int(432 * k2)] - np.array(k.WALL)).max() < 40)
     finally:
         c.ROOT, c.HAND, c.ask = real
 

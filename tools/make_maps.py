@@ -70,7 +70,9 @@ GROW = 9             # px the drawing mask is grown, to keep soft shadows
 OVERLAP = 5          # px a piece reaches into its neighbours, so no seam shows
 FEATHER = 3          # px blur on piece edges
 REACH = 150          # px: drawing further than this from every seed is decoration
-ART_TILE = 512       # shipped sheets are cut into tiles of this many sheet px...
+BIG = (1536, 1024)   # a painted sheet may be this large (as its painter makes it): the sheet, 1.5 times finer
+BIG_TILE = 334       # ...and is then cut into tiles of this many sheet px, each stored 512 px square (3 by 2)
+ART_TILE = 512       # other shipped sheets are cut into tiles of this many sheet px...
 ART_SCALE = 1        # ...stored at this fraction of that size (the game's own sheets are full size, and the map zooms)
 
 
@@ -103,12 +105,41 @@ def load(name):
 
 
 ART_MASKS = {}  # [art name] = where a settled painting's dungeon is, 0..1
+ART_BIG = {}    # [art name] = the sheet as painted, where it is larger than the reference size (BIG)
+
+
+def enlarge(a, size):
+    """A float array (h, w) or (h, w, n) stretched smoothly to size (w, h)."""
+    a = np.asarray(a, np.float32)
+    if a.ndim == 2:
+        return np.asarray(Image.fromarray(a).resize(size, Image.BICUBIC))
+    return np.dstack([enlarge(a[..., c], size) for c in range(a.shape[2])])
+
+
+def carried(big, small):
+    """A large painting changed as its picture at the reference size was changed: what all
+    the tools work on is the sheet at 1002x668, and what they did to it is laid over the
+    large painting, which keeps its finer grain. Untouched spots stay as they are, exactly.
+    big: an image; small: an image or array at W x H. -> an image as large as big."""
+    big = big.convert("RGB")
+    delta = np.asarray(small, np.float32)[..., :3] - np.asarray(big.resize((W, H), Image.LANCZOS)).astype(np.float32)
+    delta[np.abs(delta).max(axis=2) <= 1] = 0
+    if not delta.any():
+        return big
+    touched = enlarge((np.abs(delta).max(axis=2) > 0).astype(np.float32), big.size) > 0.02
+    a = np.asarray(big).astype(np.float32)
+    out = np.where(touched[..., None], a + enlarge(delta, big.size), a)
+    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
 
 
 def load_art(name, blank):
     """A drawn sheet, with everything but its drawing replaced by the real
     blank parchment so it sits on exactly the same page as the game's sheets."""
-    art = np.asarray(Image.open(os.path.join(ROOT, "tools", "art", name + ".png")).convert("RGB")).astype(np.int16)
+    art = Image.open(os.path.join(ROOT, "tools", "art", name + ".png")).convert("RGB")
+    if art.size != (W, H):
+        ART_BIG[name] = art
+        art = art.resize((W, H), Image.LANCZOS)
+    art = np.asarray(art).astype(np.int16)
     # a painted sheet settled onto the blank page (tools/settle_sheet.py) says
     # itself where its dungeon is, pale floors included
     known = os.path.join(ROOT, "tools", "art", name + "-mask.png")
@@ -123,8 +154,21 @@ def load_art(name, blank):
     return (blank * (1 - m) + art * m).astype(np.int16)
 
 
-def art_tiles(img, base, write):
-    """Cut a shipped sheet into square tiles. -> (texture names, columns)."""
+def art_tiles(img, base, write, big=None):
+    """Cut a shipped sheet into square tiles. -> (texture names, columns, a tile's size in
+    sheet px). big: the sheet as painted, where that is larger than the reference size; it
+    is shipped as large, with what was done to the sheet since (img) laid over it."""
+    if big is not None and big.size == BIG:
+        cols, rows, size = W // BIG_TILE, H // BIG_TILE, BIG[0] * BIG_TILE // W
+        sheet = carried(big, np.clip(img, 0, 255))
+        names = []
+        for r in range(rows):
+            for c in range(cols):
+                names.append(f"{base}-t{r * cols + c + 1}")
+                if write:
+                    sheet.crop((c * size, r * size, (c + 1) * size, (r + 1) * size)).convert("RGBA").save(
+                        os.path.join(OUT, names[-1] + ".tga"))
+        return names, cols, BIG_TILE
     cols, rows = -(-W // ART_TILE), -(-H // ART_TILE)
     sheet = Image.new("RGB", (cols * ART_TILE, rows * ART_TILE))
     sheet.paste(Image.fromarray(img.astype(np.uint8)), (0, 0))
@@ -137,7 +181,7 @@ def art_tiles(img, base, write):
             if write:
                 tile = sheet.crop((c * ART_TILE, r * ART_TILE, (c + 1) * ART_TILE, (r + 1) * ART_TILE))
                 tile.resize((size, size), Image.LANCZOS).convert("RGBA").save(os.path.join(OUT, name + ".tga"))
-    return names, cols
+    return names, cols, ART_TILE
 
 
 def blank_parchment():
@@ -848,9 +892,13 @@ def main():
             base = f"{slug}-{f}"
             out.append("do")
             if "art" in floor:
-                ids, cols = art_tiles(img, base, write)
+                ids, cols, tile = art_tiles(img, base, write, ART_BIG.get(floor["art"]))
+                for stale in range(len(ids) + 1, 7):      # (a sheet that had more tiles before)
+                    path = os.path.join(OUT, "%s-t%d.tga" % (base, stale))
+                    if write and os.path.exists(path):
+                        os.remove(path)
                 out.append("\tlocal floor = { cols = %d, tile = %d, tiles = { %s }, areas = {}, count = 0 }"
-                           % (cols, ART_TILE, ", ".join('DIR .. "%s"' % n for n in ids)))
+                           % (cols, tile, ", ".join('DIR .. "%s"' % n for n in ids)))
             else:
                 ids, cols = tiles(floor["uimap"])
                 out.append("\tlocal floor = { cols = %d, tiles = { %s }, areas = {}, count = 0 }"
