@@ -3,6 +3,8 @@ journal's blank parchment, so that only the dungeon differs from the blank
 sheet and uncovering an area never shows a patch of off-colour paper.
 
     python tools/settle_sheet.py <slug> [...]     (rewrites tools/art/<slug>.png)
+    python tools/settle_sheet.py --show <slug>    (also refs/preview/<slug>-shown.png:
+                                                   how much of the painting shows where)
 
 The painting (from tools/codex_sheet.py) comes on parchment of its own tone.
 The paper's tone is estimated across the page; whatever stands out from it is
@@ -150,6 +152,18 @@ def settle(slug, blank):
             return np.asarray(im.filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / k
         return np.dstack([gauss(a[..., c], r) for c in range(a.shape[2])])
 
+    def wide(a, r):
+        # the same blur worked in fractions, for the paper's tone: in whole 8-bit steps a wide
+        # blur of a nearly empty picture comes out in bands, and deep inside a dungeon, far
+        # from any paper, the tone worked from it then shows them as stripes of colour
+        k = np.exp(-np.arange(-3 * r, 3 * r + 1) ** 2 / (2.0 * r * r))
+        k /= k.sum()
+        if a.ndim == 3:
+            return np.dstack([wide(a[..., c], r) for c in range(a.shape[2])])
+        a = np.pad(a.astype(np.float64), 3 * r, mode="edge")
+        a = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, a)
+        return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, a).astype(np.float32)
+
     def dist(a, b):
         return np.sqrt(((a - b) ** 2).sum(axis=2))
 
@@ -168,6 +182,9 @@ def settle(slug, blank):
     # (deep inside the dungeon there is no paper near: lean on the page-edge colour)
     weight = gauss(free[..., 0], 60)[..., None]
     local = (gauss(P * free, 60) + 0.08 * paper) / (weight + 0.08)
+    # (the dungeon is told with the tone as it always was worked, bands and all, so that no
+    # sheet's outline moves; the painting's colours are carried with the tone worked finely)
+    fine = (wide(P * free, 60) + 0.08 * paper) / (wide(free[..., 0], 60)[..., None] + 0.08)
     # the dungeon: whatever stands out from the paper around it
     d = dist(soft, local)
     mask = np.clip((d - NEAR) / (FAR - NEAR), 0, 1)
@@ -197,10 +214,13 @@ def settle(slug, blank):
         mask = np.maximum(mask, gauss(held, FEATHER)[..., None])
     dungeon = (mask[..., 0] > 0.5) * 255
     # carry the painting from its paper's tone to the blank sheet's
-    shift = gauss(B, 60) - local
+    shift = wide(B, 60) - fine
     shifted = np.clip(P + shift, 0, 255)
     mask = fade(slug, mask)
     plain = B * (1 - mask) + shifted * mask
+    if "--show" in sys.argv:     # how much of the painting shows at each spot, to look for parts faded by mistake
+        os.makedirs(os.path.join(ROOT, "refs", "preview"), exist_ok=True)
+        Image.fromarray((mask[..., 0] * 255).astype(np.uint8)).save(os.path.join(ROOT, "refs", "preview", slug + "-shown.png"))
     out = labels(slug, marks(slug, plain.copy()))
     if large.size == (m.W, m.H):
         Image.fromarray(out.astype(np.uint8)).save(path)
@@ -223,4 +243,5 @@ def settle(slug, blank):
 if __name__ == "__main__":
     blank, _ = m.blank_parchment()
     for slug in sys.argv[1:]:
-        settle(slug, blank)
+        if slug != "--show":
+            settle(slug, blank)
