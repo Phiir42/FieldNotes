@@ -42,6 +42,8 @@ CROPS = dict({k: v["crop"] for k, v in SHEETS.items()}, **{
     # the two levels of the whole cave's minimap (wailing-caverns), each in the middle of its page
     "wailing-caverns-lower": (-388, -82, 1588, 1235),
     "wailing-caverns-upper": (360, -82, 2336, 1235),
+    # the flooded hall's own minimap, on its page (tools/fetch_wmo_minimap.py --model)
+    "the-drowned-city-hall": (0, 0, 892, 595),
 })
 CAVES = ["wailing-caverns-1", "ragefire-chasm-1", "razorfen-kraul-1", "blackfathom-deeps-1"]
 # (what it is, which of the game's sheets to imitate: one, or several for a layout drawn from the ground)
@@ -49,6 +51,10 @@ ABOUT = {
     "alcaz-prison": ("a stone prison of corridors, cell blocks and round chambers", "scarlet-monastery-2"),
     "the-hall-of-thanes": ("a dwarven hall of stone chambers below, opening onto snowy mountain ledges above", "scarlet-monastery-2"),
     "the-drowned-city": ("a ruined troll temple city on the sea bed: stone courts around an octagonal pool, with rocky paths", "zul-farrak-1"),
+    "the-drowned-city-hall": ("a flooded troll temple hall under the sea bed, all indoors: a long plank-floored corridor "
+                              "coming in from the north, a small sandy side room, a sandy antechamber, a round chamber "
+                              "full of water with a ring walkway in the east, and a large flooded hall with three "
+                              "long raised plank walkways, with a short corridor leaving its south-west corner", "zul-farrak-1"),
     "blackmaw-hold": ("a furbolg hold: forest clearings and rocky dens under a snowy ridge", "zul-farrak-1"),
     "ruins-of-lordaeron": ("the ruined walled capital of Lordaeron: streets and courtyards around a domed palace", "zul-farrak-1"),
     "kroldok-stronghold": ("an ogre stronghold of stone towers and walls winding up a hillside", "zul-farrak-1"),

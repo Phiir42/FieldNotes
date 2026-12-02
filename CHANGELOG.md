@@ -11,6 +11,16 @@
 - The Drowned City: Zul'Alai is marked at the end of the rock path from
   the way in, where he is fought. He was marked at the water channel in
   the north-west. The cave you arrive in is charted as Sunken Hollow.
+- The Drowned City: its parts are charted under the names the game gives
+  them. Altar of the Serpent is the north court with the wreck (it used
+  to uncover the stepped platform in the west), Flooded Shrine the
+  central pool, Eternal Amphitheater the bridge and platform in the west.
+  The courts round the pool uncover when you meet their creatures.
+- The Drowned City: a second sheet, Ataal'Byzal, the flooded hall under
+  the rock south-east of the pool, where the Primeval Elemental is. Its
+  sheet is drawn from the hall's own minimap and is not yet painted.
+- The Drowned City: Var'Taka is marked on the raised floor at the north
+  end of the south court.
 
 ## 0.2.0-beta.14
 

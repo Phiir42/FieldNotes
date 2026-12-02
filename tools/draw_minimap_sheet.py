@@ -11,6 +11,8 @@ tools/art/<slug>.png (1002x668). Per dungeon, SHEETS gives:
           "grey" / "dark"  everything but the minimap's flat grey / black surround
           [(x, y), ...]    a polygon, in sheet px
           None             everything the minimap has
+  own   True: the minimap keeps its own colours and gets a hard inked edge
+        (a building's own minimap: clean floors on an empty page)
 (Alcaz Prison's plan of rooms is drawn by tools/draw_alcaz_prison.py instead.)
 """
 import os, sys
@@ -23,6 +25,9 @@ from make_maps import blank_parchment, ROOT, W, H
 SHEETS = {
     "blackmaw-hold": {"crop": (14, 156, 1835, 1371), "mask": "grey"},
     "the-drowned-city": {"crop": (710, 546, 2177, 1526), "mask": "dark"},
+    # Ataal'Byzal, the flooded hall: its own minimap on its page (tools/fetch_wmo_minimap.py --model).
+    # A stand-in until tools/codex_sheet.py paints it.
+    "the-drowned-city-hall": {"crop": (0, 0, 892, 595), "mask": None, "own": True},
     "the-hall-of-thanes": {"crop": (1987, 2959, 3139, 3727), "mask": "grey"},
     "ruins-of-lordaeron": {"crop": (367, 743, 1212, 1306),
                            "mask": [(225, 35), (480, 35), (490, 0), (540, 0), (545, 35), (785, 35), (790, 420),
@@ -81,9 +86,10 @@ def draw(slug):
     inside[:MARGIN] = inside[-MARGIN:] = False
     inside[:, :MARGIN] = inside[:, -MARGIN:] = False
     hard = Image.fromarray((inside * 255).astype(np.uint8))
-    feather = 3 if how in ("grey", "dark") else 14
+    edged = how in ("grey", "dark") or spec.get("own")
+    feather = 3 if edged else 14
     a = f(hard.filter(ImageFilter.MinFilter(2 * feather + 1)).filter(ImageFilter.GaussianBlur(feather)))
-    if how in ("grey", "dark"):
+    if edged:
         a = f(hard.filter(ImageFilter.GaussianBlur(1.5)))
 
     blank, _ = blank_parchment()
@@ -97,11 +103,13 @@ def draw(slug):
     wash = ink * (1 - t) + paper * t
     colour = rgb * 0.75 + 45
     toned = (wash * 0.68 + colour * 0.32) * (0.7 + 0.3 * grain)
+    if spec.get("own"):
+        toned = (rgb * 0.8 + paper * 0.2) * (0.8 + 0.2 * grain)
 
     shadow = f(hard.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(5)))
     out = page * (1 - 0.3 * (shadow * (1 - a))[..., None])
     out = out * (1 - a[..., None]) + toned * a[..., None]
-    if how in ("grey", "dark"):
+    if edged:
         edge = np.clip(f(hard.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(0.8))) - a, 0, 1)[..., None]
         out = out * (1 - 0.8 * edge) + ink * 0.8 * edge
 

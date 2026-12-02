@@ -5,6 +5,15 @@ client keeps a few textures per chamber of the model instead.
 
     python tools/fetch_wmo_minimap.py <game build> <instance map ID> <name>
     python tools/fetch_wmo_minimap.py 1.60.1.70862 43 wailing-caverns
+    python tools/fetch_wmo_minimap.py <game build> --model <root file ID> <degrees> <name>
+    python tools/fetch_wmo_minimap.py 1.60.1.70862 --model 7748971 15 the-drowned-city-hall
+
+The second form is for a building that is one model among others on an outdoor
+map (the Drowned City's flooded hall, Ataal'Byzal: the map's own minimap shows
+only the ground above it). The model's root file ID and its turn are read from
+the map's placements (MODF in the tiles' obj0 files: the turn to north up is
+its yaw plus 270 degrees, less whole quarter turns); the picture is turned
+that many degrees anticlockwise and set in the middle of a 3:2 page.
 
 How it is put together (class Model):
   - the map's world file (Map table, WdtFileDataID) names the one model placed
@@ -71,16 +80,20 @@ def chunks(data, start=0, end=None):
 
 
 class Model:
-    def __init__(self, build, map_id, turns=3):
+    def __init__(self, build, map_id, turns=3, root=None):
+        """root: the model's root file ID, for a model that is not the whole map."""
         self.build, self.turns = build, turns
-        row = next(r for r in table("Map", build) if r["ID"] == str(map_id))
-        wdt = chunks(get(row["WdtFileDataID"], build))
-        if "MODF" not in wdt or not struct.unpack("<H", wdt["MODF"][56:58])[0] & 0x8:
-            raise SystemExit("map %s is not one model given by file ID" % map_id)
-        root = chunks(get(struct.unpack("<I", wdt["MODF"][:4])[0], build))
+        if root is None:
+            row = next(r for r in table("Map", build) if r["ID"] == str(map_id))
+            wdt = chunks(get(row["WdtFileDataID"], build))
+            if "MODF" not in wdt or not struct.unpack("<H", wdt["MODF"][56:58])[0] & 0x8:
+                raise SystemExit("map %s is not one model given by file ID" % map_id)
+            root = struct.unpack("<I", wdt["MODF"][:4])[0]
+        root = chunks(get(root, build))
         self.wmo_id, = struct.unpack("<I", root["MOHD"][32:36])
         self.bounds = [struct.unpack("<6f", root["MOGI"][g * 32 + 4:g * 32 + 28]) for g in range(len(root["MOGI"]) // 32)]
-        self.files = struct.unpack("<%dI" % (len(root["GFID"]) // 4), root["GFID"])
+        # (GFID lists every chamber's file, then the same again for each coarser copy of the model)
+        self.files = struct.unpack("<%dI" % (len(root["GFID"]) // 4), root["GFID"])[:len(self.bounds)]
         self.tiles = [r for r in table("WMOMinimapTexture", build) if r["WMOID"] == str(self.wmo_id)]
         self.x0, self.y0 = min(b[0] for b in self.bounds), min(b[1] for b in self.bounds)
         self._w = int((max(b[3] for b in self.bounds) - self.x0) * PX) + TILE
@@ -143,12 +156,27 @@ class Model:
         return v, tris, solid, liquid
 
 
+PAGE = 40   # px of empty page left round a single model's picture
+
+
 def main():
-    build, map_id, name = sys.argv[1:4]
-    model = Model(build, map_id)
     os.makedirs(OUT, exist_ok=True)
+    if sys.argv[2] == "--model":
+        build, _, root, degrees, name = sys.argv[1:6]
+        model = Model(build, None, turns=0, root=int(root))
+        sheet = model.chamber().rotate(float(degrees), Image.BICUBIC, expand=True)
+        sheet = sheet.crop(sheet.getbbox())
+        high = sheet.height + 2 * PAGE
+        wide = max(sheet.width + 2 * PAGE, high * 3 // 2)
+        high = max(high, wide * 2 // 3)
+        page = Image.new("RGBA", (wide, high))
+        page.alpha_composite(sheet, ((wide - sheet.width) // 2, (high - sheet.height) // 2))
+        sheet = page
+    else:
+        build, map_id, name = sys.argv[1:4]
+        model = Model(build, map_id)
+        sheet = model.finish(model.chamber())
     path = os.path.join(OUT, name + ".png")
-    sheet = model.finish(model.chamber())
     sheet.save(path)
     print(f"{name}: {sheet.width}x{sheet.height} from {len(model.tiles)} textures of {len(model.bounds)} chambers -> {path}")
 
