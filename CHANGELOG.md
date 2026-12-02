@@ -8,6 +8,9 @@
 - Wailing Caverns, lower caverns: pillars and rocks are the size and
   shape they are in the cave. The painter had rounded each into a dot,
   larger than it is, and broken thin strips of rock into rows of beads.
+- The Drowned City: Zul'Alai is marked at the end of the rock path from
+  the way in, where he is fought. He was marked at the water channel in
+  the north-west. The cave you arrive in is charted as Sunken Hollow.
 
 ## 0.2.0-beta.14
 

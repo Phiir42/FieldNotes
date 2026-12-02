@@ -3124,14 +3124,14 @@ ns.Maps[2970] = {}
 do
 	local floor = { cols = 3, tile = 334, tiles = { DIR .. "the-drowned-city-1-t1", DIR .. "the-drowned-city-1-t2", DIR .. "the-drowned-city-1-t3", DIR .. "the-drowned-city-1-t4", DIR .. "the-drowned-city-1-t5", DIR .. "the-drowned-city-1-t6" }, areas = {}, count = 0 }
 	floor.decor = { mask = DIR .. "the-drowned-city-1-decor", x = 0, y = 0, w = 1002, h = 668 }
-	floor.start = { mask = DIR .. "the-drowned-city-1-start", x = 663, y = 95, w = 339, h = 367 }
-	floor.areas[key("Eternal Amphitheater")] = { mask = DIR .. "the-drowned-city-1-01", x = 329, y = 141, w = 436, h = 346 }
+	floor.start = { mask = DIR .. "the-drowned-city-1-start", x = 786, y = 118, w = 216, h = 344 }
+	floor.areas[key("Eternal Amphitheater")] = { mask = DIR .. "the-drowned-city-1-01", x = 329, y = 144, w = 425, h = 343 }
 	floor.areas[key("Eternal Amphitheater")].n = 1
 	floor.areas["#1"] = floor.areas[key("Eternal Amphitheater")]
 	floor.count = floor.count + 1
 	floor.areas[key("Ataal'Byzal")] = floor.areas[key("Eternal Amphitheater")]
 	floor.areas[key("Deathless Guardians")] = floor.areas[key("Eternal Amphitheater")]
-	floor.areas[key("The Unsinkable")] = { mask = DIR .. "the-drowned-city-1-02", x = 317, y = 0, w = 438, h = 239 }
+	floor.areas[key("The Unsinkable")] = { mask = DIR .. "the-drowned-city-1-02", x = 317, y = 0, w = 431, h = 239 }
 	floor.areas[key("The Unsinkable")].n = 2
 	floor.areas["#2"] = floor.areas[key("The Unsinkable")]
 	floor.count = floor.count + 1
@@ -3140,7 +3140,6 @@ do
 	floor.areas[key("Flooded Shrine")].n = 3
 	floor.areas["#3"] = floor.areas[key("Flooded Shrine")]
 	floor.count = floor.count + 1
-	floor.areas[key("Zul'Alai")] = floor.areas[key("Flooded Shrine")]
 	floor.areas[key("Deep Archives")] = { mask = DIR .. "the-drowned-city-1-04", x = 282, y = 358, w = 485, h = 310 }
 	floor.areas[key("Deep Archives")].n = 4
 	floor.areas["#4"] = floor.areas[key("Deep Archives")]
@@ -3156,7 +3155,14 @@ do
 	floor.areas["#6"] = floor.areas[key("Abyssal Dais")]
 	floor.count = floor.count + 1
 	floor.areas[key("Min'loth the Serpent")] = floor.areas[key("Abyssal Dais")]
-	floor.bosses = { { name = "Zul'Alai", x = 390, y = 200 }, { name = "Var'Taka", x = 510, y = 480 }, { name = "Captain Dreadrise", x = 530, y = 110 }, { name = "Deathless Guardians", x = 490, y = 310 }, { name = "Min'loth the Serpent", x = 110, y = 320 }, { name = "Primeval Elemental", x = 250, y = 280 } }
+	floor.areas[key("Sunken Hollow")] = { mask = DIR .. "the-drowned-city-1-07", x = 636, y = 59, w = 271, h = 418 }
+	floor.areas[key("Sunken Hollow")].n = 7
+	floor.areas["#7"] = floor.areas[key("Sunken Hollow")]
+	floor.count = floor.count + 1
+	floor.areas[key("Zul'Alai")] = floor.areas[key("Sunken Hollow")]
+	floor.areas[key("Makrura Snapper")] = floor.areas[key("Sunken Hollow")]
+	floor.areas[key("Chasm Crawler")] = floor.areas[key("Sunken Hollow")]
+	floor.bosses = { { name = "Zul'Alai", x = 685, y = 320 }, { name = "Var'Taka", x = 510, y = 480 }, { name = "Captain Dreadrise", x = 530, y = 110 }, { name = "Deathless Guardians", x = 490, y = 310 }, { name = "Min'loth the Serpent", x = 110, y = 320 }, { name = "Primeval Elemental", x = 250, y = 280 } }
 	ns.Maps[2970][1] = floor
 end
 -- the-hall-of-thanes

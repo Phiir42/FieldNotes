@@ -812,5 +812,47 @@
    "s1:1,2,3  s2:1,2,3,4,5  s3:1,2,3,4  s4:1,2,3,4",
    "s1:1,2,3  s2:1,2,3,4,5  s3:1,2,3,4  s4:1,2,3,4"
   ]
+ },
+ "2970": {
+  "met": [
+   "Sunken Hollow",
+   "Makrura Snapper",
+   "Chasm Crawler",
+   "Zul'Alai",
+   "Zul'Alai",
+   "Risen Sentry",
+   "Bound Elemental",
+   "Profane Necromancer",
+   "Champion of the Deep",
+   "Drowned Spirit",
+   "Mindless Gorger",
+   "Altar of the Serpent",
+   "Saltseer Cultist",
+   "Saltseer Manhunter",
+   "Saltseer Murderer",
+   "Saltseer Coroner",
+   "Captain Dreadrise",
+   "Captain Dreadrise"
+  ],
+  "shows": [
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:7",
+   "s1:5,7",
+   "s1:5,7",
+   "s1:5,7",
+   "s1:5,7",
+   "s1:5,7",
+   "s1:2,5,7",
+   "s1:2,5,7"
+  ]
  }
 }
