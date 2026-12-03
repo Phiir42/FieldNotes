@@ -6,7 +6,7 @@
 ## X-License: GPL-2.0-or-later
 ## X-Website: https://github.com/Phiir42/FieldNotes
 ## SavedVariables: FieldNotesDB
-## IconTexture: Interface\Icons\INV_Misc_Book_09
+## IconTexture: Interface\AddOns\FieldNotes\logo
 ## AddonCompartmentFunc: FieldNotes_OnCompartmentClick
 ## AddonCompartmentFuncOnEnter: FieldNotes_OnCompartmentEnter
 ## AddonCompartmentFuncOnLeave: FieldNotes_OnCompartmentLeave

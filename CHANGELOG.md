@@ -8,6 +8,9 @@
 - Wailing Caverns, lower caverns: pillars and rocks are the size and
   shape they are in the cave. The painter had rounded each into a dot,
   larger than it is, and broken thin strips of rock into rows of beads.
+- Field Notes has its own icon in the addon list and the addon
+  compartment: a journal with a route sketched on its page. The minimap
+  button and the notice slip keep the book they had.
 
 ## 0.2.0-beta.14
 
