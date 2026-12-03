@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/icon.png" width="128" alt="Field Notes icon"></p>
+
 # Field Notes
 
 A dungeon journal for **World of Warcraft: Forever** that starts blank and fills
@@ -149,6 +151,9 @@ tools/defs/        one map definition per dungeon (see tools/defs/BRIEF.md)
 - `python tools/test_runs.py` replays real runs (`tools/data/runs.json`, taken
   from testers' saved journals) against the maps and fails if a sheet now
   uncovers at another moment than before.
+- `python tools/make_logo.py` builds the addon's icon from `tools/logo.svg`: the
+  README image, the social preview and the in-game `FieldNotes/logo.tga`
+  (needs Pillow, and Edge or Chrome to draw the SVG).
 - `python tools/test_editor.py` checks that the map editor
   (`python tools/map_editor.py`) saves a definition without losing its layout
   or comments.

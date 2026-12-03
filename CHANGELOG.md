@@ -21,6 +21,9 @@
   sheet is drawn from the hall's own minimap and is not yet painted.
 - The Drowned City: Var'Taka is marked on the raised floor at the north
   end of the south court.
+- Field Notes has its own icon in the addon list and the addon
+  compartment: a journal with a route sketched on its page. The minimap
+  button and the notice slip keep the book they had.
 
 ## 0.2.0-beta.14
 
